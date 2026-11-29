@@ -1,0 +1,64 @@
+/* E3 presentation shares the proposal workspace components. */
+.e3-workspace .e3-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  color: #59716d;
+  font-size: 12px;
+  font-weight: 600;
+}
+.e3-workspace .e3-breadcrumb a { color: #08704a; }
+.e3-workspace .e3-breadcrumb a:focus-visible { outline: 3px solid #087a43; outline-offset: 3px; }
+.e3-workspace .proposal-package-icon svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.e3-workspace .proposal-scoring-form { max-width: none; }
+.e3-workspace .proposal-rubric-subtotal { margin-top: 0; }
+.e3-workspace .proposal-comments-card > label { display: block; }
+.e3-workspace .proposal-comments-card textarea { min-height: 90px; }
+.e3-workspace .proposal-score-ring {
+  border: 8px solid transparent;
+  background: linear-gradient(#fff,#fff) padding-box,
+    conic-gradient(#159282 var(--score-progress, 0%), #e6f0ed 0) border-box;
+}
+.e3-workspace .e3-panel-compact {
+  margin: 0 0 14px; padding: 12px 16px; border: 1px solid #dbe7e2;
+  border-radius: 11px; background: #fff; box-shadow: 0 8px 24px rgba(27,49,48,.045);
+}
+.e3-workspace .e3-panel-compact h2 { margin: 0 0 8px; color: #183d40; font-size: 13px; }
+.e3-workspace .e3-panel-compact dl { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; }
+.e3-workspace .e3-panel-compact dt, .e3-workspace .e3-project-compact dt { color: #516c6c; font-size: 10px; font-weight: 700; }
+.e3-workspace .e3-panel-compact dd, .e3-workspace .e3-project-compact dd { margin: 2px 0 0; color: #203f40; font-size: 11px; overflow-wrap: anywhere; }
+.e3-workspace .e3-project-compact .proposal-project-meta { margin: 7px 0 0; }
+.e3-workspace .e3-verdict-state.is-passed { background: #e8f5ee; border-color: #83bea0; color: #126037; }
+.e3-workspace .e3-verdict-state.is-failed { background: #fff0ef; border-color: #e6a4a0; color: #a52b27; }
+.e3-workspace .e3-verdict-state.is-pending { background: #fff7e6; border-color: #e8cc89; color: #8a5700; }
+.e3-workspace .e3-recommendation.is-passed > strong { background: #e8f5ee; color: #126037; }
+.e3-workspace .e3-recommendation.is-failed > strong { background: #fff0ef; color: #a52b27; }
+.e3-workspace .e3-recommendation.is-pending > strong { background: #fff7e6; color: #8a5700; }
+.e3-workspace .e3-verdict-state strong { color: inherit; }
+.e3-workspace .e3-verdict-state .proposal-verdict-mark { background: transparent; color: inherit; }
+.e3-workspace .e3-verdict-state svg { display: none; }
+.e3-workspace .e3-verdict-state.is-passed .e3-icon-passed,
+.e3-workspace .e3-verdict-state.is-failed .e3-icon-failed,
+.e3-workspace .e3-verdict-state.is-pending .e3-icon-pending { display: block; }
+.e3-workspace .e3-official-verdict.is-pending { color: #8a5700; }
+.e3-workspace .e3-official-verdict.is-passed { color: #126037; }
+.e3-workspace .e3-official-verdict.is-failed { color: #a52b27; }
+@media (min-width: 621px) and (max-width: 1000px) {
+  .e3-workspace .proposal-rubric-head { display: none; }
+  .e3-workspace .proposal-criterion-row { grid-template-columns: minmax(0, 1fr) minmax(80px, 110px); gap: 8px; }
+  .e3-workspace .proposal-criterion-name, .e3-workspace .proposal-criterion-description,
+  .e3-workspace .proposal-criterion-comment { grid-column: 1 / -1; }
+  .e3-workspace .proposal-mobile-label { display: inline; }
+  .e3-workspace .proposal-criterion-comment { display: grid; gap: 5px; min-width: 0; }
+}
+.e3-workspace .proposal-form-actions .e3-btn:focus-visible,
+.e3-workspace summary:focus-visible { outline: 3px solid #087a43; outline-offset: 2px; }
