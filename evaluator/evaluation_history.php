@@ -21,20 +21,7 @@ foreach ($history as $item) {
 }
 $averageScore = $history ? $scoreTotal / count($history) : null;
 
-function evaluator_content_sidebar(string $active, string $displayName, string $displayEmail): void { ?>
-  <aside class="sidebar evaluator-sidebar" id="evaluator-sidebar" aria-label="Evaluator navigation">
-    <div class="sidebar-header"><img class="logo-icon" src="../images_bgnd/CSUCC%20LOGO.png" alt="" aria-hidden="true"><div class="brand-copy"><span class="brand-line">CAPSTONE</span><span class="brand-line brand-emphasis">EVALUATION SYSTEM</span><small>EVALUATOR PORTAL</small></div></div>
-    <ul class="sidebar-nav">
-      <li class="nav-section-label">Workspace</li><li><a href="dashboard.php"><span class="nav-icon" aria-hidden="true">▦</span><span class="nav-label">Dashboard</span></a></li>
-      <li class="nav-section-label">Evaluation</li>
-      <li><a href="projects.php" class="<?=$active === 'projects' ? 'active' : ''?>" <?=$active === 'projects' ? 'aria-current="page"' : ''?>><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5A2.5 2.5 0 0 1 6 6h4l2 2h6.5A2.5 2.5 0 0 1 21 10.5v7A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-9zM3.5 9.5h17"/></svg></span><span class="nav-label">Evaluation Workspace</span></a></li>
-      <li><a href="evaluation_history.php" class="<?=$active === 'history' ? 'active' : ''?>" <?=$active === 'history' ? 'aria-current="page"' : ''?>><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">Evaluation History</span></a></li>
-      <li class="nav-section-label">Account</li><li><a href="profile.php" class="<?=$active === 'profile' ? 'active' : ''?>" <?=$active === 'profile' ? 'aria-current="page"' : ''?>><span class="nav-icon" aria-hidden="true">◎</span><span class="nav-label">Profile</span></a></li>
-      <li><a href="../logout.php"><span class="nav-icon" aria-hidden="true">↪</span><span class="nav-label">Logout</span></a></li>
-    </ul>
-    <div class="sidebar-user evaluator-sidebar-user"><div class="sidebar-user-avatar" aria-hidden="true"><?=esc(strtoupper(substr($displayName ?: 'E', 0, 1)))?></div><div class="sidebar-user-info"><h5><?=esc($displayName)?></h5><p><?=esc($displayEmail)?></p></div></div>
-  </aside>
-<?php } ?>
+?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -42,13 +29,13 @@ function evaluator_content_sidebar(string $active, string $displayName, string $
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Evaluation History</title>
   <link rel="stylesheet" href="../assets/style.css?v=20260918">
-  <link rel="stylesheet" href="evaluator-content.css?v=20261106">
-  <link rel="stylesheet" href="evaluator-typography.css?v=20261129">
+  <link rel="stylesheet" href="evaluator-content.css?v=20261202">
+  <link rel="stylesheet" href="evaluator-typography.css?v=20261202">
   <link rel="icon" type="image/png" href="../favicon.png?v=20261016">
 </head>
 <body class="evaluator-content-page">
   <div class="dashboard-layout evaluator-layout">
-    <?php evaluator_content_sidebar('history', $displayName, $displayEmail); ?>
+    <?php $sidebarActive = 'history'; $sidebarName = $displayName; $sidebarEmail = $displayEmail; require __DIR__ . '/sidebar.php'; ?>
     <button class="sidebar-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>
     <main class="main-content">
       <div class="evaluator-topbar">
