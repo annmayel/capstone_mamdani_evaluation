@@ -37,7 +37,7 @@
 .proposal-summary-column{display:grid;gap:10px}
 .proposal-summary-card,.proposal-verdict-card{padding:10px}
 .proposal-summary-content{display:grid;grid-template-columns:minmax(95px,.86fr) minmax(0,1.14fr);gap:10px;align-items:center;padding:13px 2px 3px}
-.proposal-score-ring{display:grid;place-content:center;justify-items:center;aspect-ratio:1;border:8px solid #e6f0ed;border-top-color:#159282;border-right-color:#159282;border-radius:50%;background:#fff;text-align:center}
+.proposal-score-ring{display:grid;place-content:center;justify-items:center;aspect-ratio:1;border:8px solid transparent;border-radius:50%;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(#087A43 var(--score-angle,0deg),#e6f0ed 0) border-box;text-align:center}
 .proposal-score-ring strong{color:#123d4c;font-size:18px}
 .proposal-score-ring span{margin-top:3px;color:#496467;font-size:8px}
 .proposal-recommendation{padding-left:10px;border-left:1px solid #e8efed}
