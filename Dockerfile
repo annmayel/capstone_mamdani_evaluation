@@ -9,6 +9,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         git \
         unzip \
+        libpng-dev \
         libzip-dev \
         libonig-dev \
         libxml2-dev \
@@ -17,6 +18,7 @@ RUN apt-get update \
         mbstring \
         dom \
         zip \
+        gd \
     && rm -rf /var/lib/apt/lists/*
 
 # Clean Apache MPM configuration

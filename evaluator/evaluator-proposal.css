@@ -68,6 +68,7 @@
 .proposal-form-actions .e3-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .proposal-form-actions .e3-btn:disabled{opacity:.55;cursor:not-allowed}
 .proposal-submitted-note{margin:0 0 14px;padding:11px 14px;border:1px solid #c4dfd2;border-radius:8px;background:#f0f8f3;color:#2d684a;font-size:11px}
+.proposal-score-sheet-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.proposal-score-sheet-actions .e3-btn{text-decoration:none}
 /* CEIT-T07A unified submission workspace */
 .proposal-project-card,.proposal-submission-package{border:1px solid #dbe7e2;border-radius:11px;background:#fff;box-shadow:0 8px 24px rgba(27,49,48,.045)}
 .proposal-project-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:0 0 14px;padding:16px 18px}
