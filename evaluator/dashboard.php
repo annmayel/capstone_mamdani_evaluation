@@ -39,7 +39,7 @@ $displayEmail = $evaluatorEmail ?: 'No email available';
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Capstone Evaluation System - Evaluator Portal</title>
   <link rel="stylesheet" href="../assets/style.css?v=20260918">
-  <link rel="stylesheet" href="evaluator-typography.css?v=20261112">
+  <link rel="stylesheet" href="evaluator-typography.css?v=20261129">
 <link rel="icon" type="image/png" href="../favicon.png?v=20261016">
 </head>
 <body>

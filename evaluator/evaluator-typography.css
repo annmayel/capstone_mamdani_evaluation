@@ -49,6 +49,21 @@
   font-size: var(--ev-sidebar-label-size);
 }
 
+/* Shared evaluator sidebar colors; layout remains controlled by each page. */
+.evaluator-layout .evaluator-sidebar { background: #063D2B; }
+.evaluator-layout .evaluator-sidebar .sidebar-nav .nav-section-label,
+.evaluator-layout .evaluator-sidebar .sidebar-nav li a,
+.evaluator-layout .evaluator-sidebar .sidebar-nav li a .nav-icon { color: #fff; }
+.evaluator-layout .evaluator-sidebar .sidebar-nav li a:hover { background: #10583d; color: #fff; }
+.evaluator-layout .evaluator-sidebar .sidebar-nav li a.active,
+.evaluator-layout .evaluator-sidebar .sidebar-nav li a.active:hover {
+  background: #087A43;
+  color: #fff;
+  box-shadow: inset 3px 0 #D5EF45;
+}
+.evaluator-layout .evaluator-sidebar .sidebar-nav li a::before { background: transparent; }
+.evaluator-layout .evaluator-sidebar .sidebar-nav li a.active::before { background: #D5EF45; }
+
 .evaluator-layout .main-content .work-panel-head h2,
 .evaluator-layout .main-content .evaluation-card-heading h2,
 .evaluator-layout .main-content .table-container > h3 {

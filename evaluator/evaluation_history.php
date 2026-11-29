@@ -43,7 +43,7 @@ function evaluator_content_sidebar(string $active, string $displayName, string $
   <title>Evaluation History</title>
   <link rel="stylesheet" href="../assets/style.css?v=20260918">
   <link rel="stylesheet" href="evaluator-content.css?v=20261106">
-  <link rel="stylesheet" href="evaluator-typography.css?v=20261112">
+  <link rel="stylesheet" href="evaluator-typography.css?v=20261129">
   <link rel="icon" type="image/png" href="../favicon.png?v=20261016">
 </head>
 <body class="evaluator-content-page">
