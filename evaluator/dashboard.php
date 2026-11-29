@@ -39,7 +39,7 @@ $displayEmail = $evaluatorEmail ?: 'No email available';
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Capstone Evaluation System - Evaluator Portal</title>
   <link rel="stylesheet" href="../assets/style.css?v=20260918">
-  <link rel="stylesheet" href="evaluator-typography.css?v=20261130">
+  <link rel="stylesheet" href="evaluator-typography.css?v=20261201">
 <link rel="icon" type="image/png" href="../favicon.png?v=20261016">
 </head>
 <body class="evaluator-dashboard-page">
@@ -100,33 +100,45 @@ $displayEmail = $evaluatorEmail ?: 'No email available';
       <?php if ($evaluationError === 'not_assigned'): ?><div class="home-alert" style="margin-bottom:18px;">This project is not assigned to your evaluator account. Ask the Dean to assign it to you, then open the evaluation tab again.</div><?php endif; ?>
       <div class="stat-grid">
         <div class="stat-card-v2">
+          <span class="dashboard-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
           <div class="card-title">Assigned Projects</div>
           <div class="card-value"><?=esc(count($projects))?></div>
           <div class="trend">Assigned to you</div>
         </div>
         <div class="stat-card-v2">
+          <span class="dashboard-kpi-icon is-pending" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 9h6M9 13h6M9 17h4"/></svg></span>
           <div class="card-title">Pending Reviews</div>
           <div class="card-value"><?=esc($pendingProjectReviews + $pendingPaperReviews)?></div>
           <div class="trend">Project + paper reviews</div>
         </div>
         <div class="stat-card-v2">
+          <span class="dashboard-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span>
           <div class="card-title">Completed</div>
           <div class="card-value"><?=esc($completedEvaluations)?></div>
           <div class="trend">Completed assignments</div>
         </div>
         <div class="stat-card-v2">
+          <span class="dashboard-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20v-6h3v6M10 20V9h3v11M16 20V4h3v16M3 20h18"/></svg></span>
           <div class="card-title">Avg Score Given</div>
           <div class="card-value"><?=esc(number_format($averageScore, 2))?> <small>/ 100</small></div>
           <div class="trend">Current average</div>
         </div>
       </div>
       <div class="table-container" id="assigned-projects">
-        <h3>Assigned Projects for Evaluation</h3>
-        <table>
+        <div class="dashboard-projects-heading">
+          <h3>Assigned Projects for Evaluation</h3>
+          <div class="dashboard-project-controls">
+            <label class="dashboard-search-label" for="dashboard-project-search">Search projects</label>
+            <input id="dashboard-project-search" type="search" placeholder="Search title, group, or adviser" autocomplete="off" aria-controls="dashboard-project-rows">
+            <label class="dashboard-search-label" for="dashboard-status-filter">Filter by status</label>
+            <select id="dashboard-status-filter" aria-controls="dashboard-project-rows"><option value="">All statuses</option></select>
+          </div>
+        </div>
+        <div class="dashboard-project-table-scroll"><table>
           <thead>
             <tr><th>Title</th><th>Group</th><th>Adviser</th><th>Defense Date</th><th>Status</th><th>Actions</th></tr>
           </thead>
-          <tbody>
+          <tbody id="dashboard-project-rows">
             <?php foreach($projects as $p): ?>
               <tr>
                 <td><?=esc($p['title'])?></td>
@@ -140,11 +152,35 @@ $displayEmail = $evaluatorEmail ?: 'No email available';
               </tr>
             <?php endforeach; ?>
           </tbody>
-        </table>
+        </table></div>
+        <p class="dashboard-search-empty" id="dashboard-search-empty" role="status" hidden>No projects match your search and filter.</p>
       </div>
     </div>
 
   </div>
+<script>
+(() => {
+  const search = document.getElementById('dashboard-project-search');
+  const filter = document.getElementById('dashboard-status-filter');
+  const rows = Array.from(document.querySelectorAll('#dashboard-project-rows tr'));
+  const empty = document.getElementById('dashboard-search-empty');
+  const normalize = value => value.trim().toLocaleLowerCase();
+  const statuses = new Map();
+  rows.forEach(row => { const label = row.cells[4].textContent.trim(); if (label) statuses.set(normalize(label), label); });
+  [...statuses].sort((a, b) => a[1].localeCompare(b[1])).forEach(([value, label]) => filter.add(new Option(label, value)));
+  const update = () => {
+    const query = normalize(search.value);
+    let visible = 0;
+    rows.forEach(row => {
+      const matchesText = [0, 1, 2].some(index => normalize(row.cells[index].textContent).includes(query));
+      const matchesStatus = !filter.value || normalize(row.cells[4].textContent) === filter.value;
+      row.hidden = !(matchesText && matchesStatus);
+      if (!row.hidden) visible++;
+    });
+    empty.hidden = rows.length === 0 || visible > 0;
+  };
+  search.addEventListener('input', update);
+  filter.addEventListener('change', update);
+})();
+</script>
 </body></html>
-</body>
-</html>

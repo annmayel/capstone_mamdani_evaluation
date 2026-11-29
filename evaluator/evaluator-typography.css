@@ -87,7 +87,35 @@
 .evaluator-dashboard-page .evaluate-submission-action svg { flex: 0 0 18px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .evaluator-dashboard-page .evaluate-submission-action:hover { background: #087A43; color: #fff; }
 .evaluator-dashboard-page .evaluate-submission-action:focus-visible { outline: 3px solid #D5EF45; outline-offset: 3px; }
-@media (max-width: 720px) { .evaluator-dashboard-page #assigned-projects { overflow-x: auto; } }
+@media (max-width: 720px) { .evaluator-dashboard-page #assigned-projects { overflow-x: hidden; } }
+
+.evaluator-dashboard-page .main-header-text h1 { color: #063d2b; }
+.evaluator-dashboard-page .stat-card-v2 { position: relative; box-sizing: border-box; min-width: 0; padding: 22px; border-radius: 16px; box-shadow: 0 5px 16px rgba(6, 61, 43, .08); }
+.evaluator-dashboard-page .stat-card-v2 .card-title { padding-right: 48px; }
+.evaluator-dashboard-page .dashboard-kpi-icon { position: absolute; top: 20px; right: 20px; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #e3f4e8; color: #087a43; }
+.evaluator-dashboard-page .dashboard-kpi-icon.is-pending { background: #fff2c5; color: #956600; }
+.evaluator-dashboard-page .dashboard-kpi-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.evaluator-dashboard-page #assigned-projects { border-radius: 16px; box-shadow: 0 5px 16px rgba(6, 61, 43, .08); }
+.evaluator-dashboard-page .dashboard-projects-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+.evaluator-dashboard-page .dashboard-projects-heading h3 { margin: 0; color: #063d2b; }
+.evaluator-dashboard-page .dashboard-project-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.evaluator-dashboard-page .dashboard-project-controls input,
+.evaluator-dashboard-page .dashboard-project-controls select { box-sizing: border-box; min-height: 42px; max-width: 100%; padding: 8px 12px; border: 1px solid #a8c7b5; border-radius: 9px; background: #fff; color: #123b2a; font: inherit; font-size: 13px; }
+.evaluator-dashboard-page .dashboard-project-controls input { width: 250px; }
+.evaluator-dashboard-page .dashboard-project-controls :focus-visible { outline: 3px solid #087a43; outline-offset: 2px; }
+.evaluator-dashboard-page .dashboard-search-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.evaluator-dashboard-page .dashboard-project-table-scroll { max-width: 100%; overflow-x: auto; }
+.evaluator-dashboard-page #assigned-projects thead { background: #e4f2e7; }
+.evaluator-dashboard-page #assigned-projects th { color: #123b2a; }
+.evaluator-dashboard-page #assigned-projects td, .evaluator-dashboard-page #assigned-projects th { padding: 12px; }
+.evaluator-dashboard-page #dashboard-project-rows tr[hidden], .evaluator-dashboard-page .dashboard-search-empty[hidden] { display: none; }
+.evaluator-dashboard-page .dashboard-search-empty { color: #536d5d; margin: 18px 0 0; }
+@media (max-width: 720px) {
+  .evaluator-dashboard-page .dashboard-projects-heading { align-items: stretch; }
+  .evaluator-dashboard-page .dashboard-project-controls { width: 100%; }
+  .evaluator-dashboard-page .dashboard-project-controls input { flex: 1 1 180px; width: auto; min-width: 0; }
+  .evaluator-dashboard-page .dashboard-project-controls select { flex: 1 1 140px; min-width: 0; }
+}
 
 .evaluator-layout .main-content .work-panel-head h2,
 .evaluator-layout .main-content .evaluation-card-heading h2,
