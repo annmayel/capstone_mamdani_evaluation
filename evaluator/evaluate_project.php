@@ -179,7 +179,7 @@ $email = trim((string) ($_SESSION['user']['email'] ?? ''));
   <link rel="stylesheet" href="evaluator-content.css?v=20261202">
   <link rel="stylesheet" href="evaluator-typography.css?v=20261202">
   <link rel="stylesheet" href="evaluate_selection.css?v=20261124">
-  <link rel="stylesheet" href="evaluator-proposal.css?v=20261130">
+  <link rel="stylesheet" href="evaluator-proposal.css?v=20261201">
 </head>
 <body class="evaluator-content-page">
 <div class="dashboard-layout evaluator-layout">

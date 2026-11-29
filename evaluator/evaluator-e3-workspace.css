@@ -26,10 +26,10 @@
 .e3-workspace .proposal-score-ring {
   border: 8px solid transparent;
   background: linear-gradient(#fff,#fff) padding-box,
-    conic-gradient(#063D2B var(--score-progress, 0%), #e6f0ed 0) border-box;
+    conic-gradient(#087A43 var(--score-progress, 0%), #e6f0ed 0) border-box;
 }
 .e3-workspace .proposal-summary-card .proposal-icon-circle,
-.e3-workspace .proposal-summary-card .proposal-recommendation > span { color: #063D2B; }
+.e3-workspace .proposal-summary-card .proposal-recommendation > span { color: #087A43; }
 .e3-workspace .e3-panel-compact {
   margin: 0 0 14px; padding: 12px 16px; border: 1px solid #dbe7e2;
   border-radius: 11px; background: #fff; box-shadow: 0 8px 24px rgba(27,49,48,.045);
