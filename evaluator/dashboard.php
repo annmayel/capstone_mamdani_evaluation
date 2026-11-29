@@ -39,10 +39,10 @@ $displayEmail = $evaluatorEmail ?: 'No email available';
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Capstone Evaluation System - Evaluator Portal</title>
   <link rel="stylesheet" href="../assets/style.css?v=20260918">
-  <link rel="stylesheet" href="evaluator-typography.css?v=20261129">
+  <link rel="stylesheet" href="evaluator-typography.css?v=20261130">
 <link rel="icon" type="image/png" href="../favicon.png?v=20261016">
 </head>
-<body>
+<body class="evaluator-dashboard-page">
   <div class="dashboard-layout evaluator-layout">
     <aside class="sidebar evaluator-sidebar">
       <div class="sidebar-header">
@@ -135,7 +135,7 @@ $displayEmail = $evaluatorEmail ?: 'No email available';
                 <td><?=esc($p['defense_date'])?></td>
                 <td><span style="color: #F59E0B; font-weight: 600;"> <?=esc(ucwords(str_replace('_', ' ', $p['assignment_status'] ?? 'assigned')))?> </span></td>
                 <td>
-                  <a href="evaluate_selection.php?project_id=<?=esc($p['id'])?>" class="btn primary" style="padding: 6px 12px;">Evaluate Submission</a>
+                  <a href="evaluate_selection.php?project_id=<?=esc($p['id'])?>" class="evaluate-submission-action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7M13 3l4 4h-4zM8 10h5M8 14h4M14 18l1-3 5-5 2 2-5 5z"/></svg><span>Evaluate Submission</span><svg class="evaluate-submission-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
                 </td>
               </tr>
             <?php endforeach; ?>

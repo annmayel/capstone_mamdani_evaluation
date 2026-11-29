@@ -64,6 +64,31 @@
 .evaluator-layout .evaluator-sidebar .sidebar-nav li a::before { background: transparent; }
 .evaluator-layout .evaluator-sidebar .sidebar-nav li a.active::before { background: #D5EF45; }
 
+.evaluator-dashboard-page .evaluate-submission-action {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 220px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: #006B3C;
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(0, 70, 39, .18);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .18s ease, box-shadow .18s ease;
+}
+.evaluator-dashboard-page .evaluate-submission-action svg { flex: 0 0 18px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.evaluator-dashboard-page .evaluate-submission-action:hover { background: #087A43; color: #fff; }
+.evaluator-dashboard-page .evaluate-submission-action:focus-visible { outline: 3px solid #D5EF45; outline-offset: 3px; }
+@media (max-width: 720px) { .evaluator-dashboard-page #assigned-projects { overflow-x: auto; } }
+
 .evaluator-layout .main-content .work-panel-head h2,
 .evaluator-layout .main-content .evaluation-card-heading h2,
 .evaluator-layout .main-content .table-container > h3 {
