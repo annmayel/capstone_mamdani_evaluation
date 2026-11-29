@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { assertFeedbackRows } from './ceit_t07a_pdf_rows.mjs';
+const item = (str, x, y) => ({str, transform:[1,0,0,1,x,y]});
+const headings = [item('PART 3: REVISIONS/COMMENTS',77,705),item('Item ',77,675),item('Code',77,660)];
+const rows = [...headings,item('PFO',77,620),item('1.',90,620),item('1',77,605),item('First ',120,620),item('comment.',150,620),item('LTS2.',77,540),item('1',77,525),item('Second comment.',120,540)];
+assert.doesNotThrow(() => assertFeedbackRows(rows, [['PFO1.1','First comment.'],['LTS2.1','Second comment.']]));
+assert.throws(() => assertFeedbackRows(rows, [['PFO1.1','Second comment.'],['LTS2.1','First comment.']]));
+assert.throws(() => assertFeedbackRows(rows, [['PFO1.2','First comment.'],['LTS2.1','Second comment.']]));
+assert.doesNotThrow(() => assertFeedbackRows(headings, []));
+assert.throws(() => assertFeedbackRows([...headings,item('BAD1.',77,620),item('1',77,605),item('First comment.',120,620)], []));
+console.log('PDF row parser reconstructs fragments and rejects wrong codes and comments.');
