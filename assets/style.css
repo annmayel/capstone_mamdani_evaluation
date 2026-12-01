@@ -3101,3 +3101,152 @@ body.dean-assignment-page * { font-family:'Poppins',sans-serif !important; }
   .dean-analytics-page .analytics-summary article > span,
   .dean-analytics-page .analytics-summary article > small { font-size:11px; }
 }
+
+/* CSUCC visual theme */
+:root {
+  --primary-dark:#003300;
+  --primary-grey:#4D4D4D;
+  --accent-beige:#F9DC07;
+  --light-beige:#e5eee5;
+  --accent-brown:#009900;
+  --deep-black:#003300;
+  --bg-light:#f7faf7;
+  --text-primary:#003300;
+  --text-secondary:#4D4D4D;
+  --border-color:#d8e2d8;
+  --home-ink:#003300;
+  --home-coral:#009900;
+  --home-teal:#003300;
+  --module-ink:#003300;
+  --module-muted:#4D4D4D;
+  --module-line:#d8e2d8;
+  --module-accent:#009900;
+  --student-ink:#003300;
+  --student-muted:#4D4D4D;
+  --student-line:#d8e2d8;
+  --student-accent:#009900;
+  --dean-ink:#003300;
+  --dean-muted:#4D4D4D;
+  --dean-line:#d8e2d8;
+  --dean-bg:#f7faf7;
+  --dean-teal:#003300;
+  --dean-bronze:#009900;
+}
+
+.home-page {
+  --home-ink:#003300;
+  --home-muted:#4D4D4D;
+  --home-paper:#fff;
+  --home-line:#d8e2d8;
+  --home-coral:#009900;
+  --home-teal:#003300;
+}
+.student-portal {
+  --student-ink:#003300;
+  --student-muted:#4D4D4D;
+  --student-line:#d8e2d8;
+  --student-accent:#009900;
+  background:#f7faf7;
+}
+.dean-module-page,
+body.dean-module-page,
+body.setup-page {
+  --module-ink:#003300;
+  --module-muted:#4D4D4D;
+  --module-line:#d8e2d8;
+  --module-accent:#009900;
+}
+.evaluator-content-page {
+  --ev-ink:#003300;
+  --ev-muted:#4D4D4D;
+  --ev-teal:#003300;
+  --ev-teal-soft:#e5f5e5;
+  --ev-canvas:#f7faf7;
+  --ev-line:#d8e2d8;
+  --ev-gold:#009900;
+  background:#f7faf7;
+}
+.student-sidebar,
+.sidebar,
+.evaluator-layout .sidebar { background:#003300; }
+.student-sidebar { color:#fff; }
+.student-brand small,
+.student-nav a.active,
+.student-sidebar-toggle:hover,
+.student-sidebar-toggle:focus-visible { color:#fff; }
+.student-nav a.active,
+.evaluator-layout .sidebar-nav li a.active { background:#007a00; }
+.student-nav a.active { border-left:3px solid #F9DC07; }
+.student-sidebar-toggle:focus-visible,
+.student-nav a:focus-visible,
+.student-sidebar-footer a:focus-visible,
+.evaluator-layout .sidebar-nav li a:focus-visible { outline:2px solid #F9DC07; outline-offset:2px; }
+.student-topbar,
+.dean-dashboard .main-header,
+.evaluator-layout .main-header { background:#fff; }
+.student-topbar > div:first-child strong,
+.student-page-heading h1,
+.panel-heading h3,
+.student-account strong { color:#003300; }
+.project-banner,
+.result-hero { background:#003300; box-shadow:0 8px 20px rgba(0,51,0,.12); }
+.project-banner .banner-kicker,
+.result-hero .banner-kicker,
+.project-banner p,
+.result-hero p { color:#e7f2e7; }
+.project-banner:not(.compact) .banner-verdict { color:#F9DC07; }
+.btn.primary,
+.dean-module-page .btn.primary,
+.setup-page .btn.primary,
+.evaluator-content-page .pagination button[aria-current="page"] {
+  border-color:#007a00;
+  background:#007a00;
+  color:#fff;
+}
+.btn.primary:hover,
+.dean-module-page .btn.primary:hover,
+.setup-page .btn.primary:hover { background:#006600; }
+.btn.ghost,
+.proposal-score-sheet-button { border-color:#009900; color:#003300; }
+.btn.ghost:hover,
+.proposal-score-sheet-button:hover { background:#f0f8f0; }
+.dean-module-page input:focus,
+.dean-module-page select:focus,
+.dean-module-page textarea:focus,
+.setup-grid input:focus,
+.setup-grid select:focus,
+.setup-grid textarea:focus,
+.evaluator-content-page input:focus,
+.evaluator-content-page select:focus,
+.evaluator-content-page textarea:focus { border-color:#009900; box-shadow:0 0 0 3px rgba(0,153,0,.15); }
+.status-pill.success,
+.status-pill.status-completed,
+.status-pill.status-approved,
+.status-pill.status-passed { background:#e5f5e5; color:#003300; }
+.status-pill.warning,
+.status-pill.status-pending,
+.status-pill.status-awaiting { background:#fff8cc; color:#4D4D4D; }
+.status-pill.status-in_evaluation,
+.status-pill.status-under-evaluation { background:#fff0d9; color:#663d00; }
+.status-pill.status-rejected,
+.status-pill.status-failed,
+.status-pill.status-blocked { background:#fde8e7; color:#9b1c16; }
+.status-pill.muted,
+.status-pill.status-locked,
+.status-pill.status-disabled { background:#eceeed; color:#4D4D4D; }
+.evaluator-content-page .status-pill.status-assigned,
+.evaluator-content-page .status-pill.status-pending { background:#fff8cc; color:#4D4D4D; }
+.evaluator-content-page .status-pill.status-in_evaluation { background:#fff0d9; color:#663d00; }
+.evaluator-content-page .status-pill.status-completed,
+.evaluator-content-page .status-pill.status-project_evaluated,
+.evaluator-content-page .status-pill.status-paper_evaluated,
+.evaluator-content-page .status-pill.status-fuzzy_processed { background:#e5f5e5; color:#003300; }
+.selection-status.status-submitted { background:#e5f5e5; color:#003300; }
+.selection-status.status-draft { background:#fff8cc; color:#4D4D4D; }
+.selection-status.status-assigned { background:#fff8cc; color:#4D4D4D; }
+.selection-status.status-not-available { background:#fff0d9; color:#663d00; }
+.selection-status.status-not-assigned { background:#eceeed; color:#4D4D4D; }
+.e3-workspace .e3-verdict-state.is-pending,
+.e3-workspace .e3-recommendation.is-pending > strong,
+.e3-workspace .e3-official-verdict.is-pending { background:#fff8cc; color:#4D4D4D; }
+.proposal-score-sheet-button.is-primary { border-color:#007a00; background:#007a00; }
