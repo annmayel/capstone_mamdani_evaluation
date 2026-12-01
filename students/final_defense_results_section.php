@@ -47,7 +47,8 @@
                   <strong>Final Hearing evaluator</strong>
                   <small><?=esc($formatDate($item['submitted_at']))?></small>
                   <?php if ($item['remarks'] !== ''): ?><p><?=nl2br(esc($item['remarks']))?></p><?php endif; ?>
-                  <?php if ($item['revisions'] !== ''): ?><p><strong>Recommendations:</strong> <?=nl2br(esc($item['revisions']))?></p><?php endif; ?>
+                  <?php foreach ($item['criterion_comments'] as $code => $comment): if ($comment === '') continue; ?><p><strong><?=esc($code)?>:</strong> <span style="white-space:pre-wrap"><?=esc($comment)?></span></p><?php endforeach; ?>
+                  <?php if ($item['revisions'] !== ''): ?><p><strong>Legacy feedback - review required (item codes not inferred):</strong> <span style="white-space:pre-wrap"><?=esc($item['revisions'])?></span></p><?php endif; ?>
                 </div>
               </article>
             <?php endforeach; ?>

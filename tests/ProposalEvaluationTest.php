@@ -74,7 +74,7 @@ final class ProposalEvaluationTest extends TestCase
         self::assertSame(100, array_sum(array_column($criteria, 'maximum')));
     }
 
-    public function testFinalPaperUnlockRequiresOfficialApprovalAndAcceptedRevisions(): void
+    public function testFinalPaperUnlockUsesCurrentAcceptedRevisionOrOfficialApproval(): void
     {
         $proposal = ['id' => 12];
         $approved = ['proposal_confirmed_at' => '2026-11-25 10:00:00', 'proposal_official_verdict' => 'PASSED/APPROVED (No Revision)'];
@@ -100,7 +100,11 @@ final class ProposalEvaluationTest extends TestCase
         self::assertTrue(proposal_allows_final_submission($approvedWithCorrections, $proposal));
         self::assertTrue(proposal_allows_final_submission($minorRevision, $proposal));
         self::assertFalse(proposal_allows_final_submission($minorRevision, ['id' => 13]));
-        self::assertFalse(proposal_allows_final_submission($notApproved, $proposal));
+        // An accepted current revision is authoritative without a second confirmation.
+        self::assertTrue(proposal_allows_final_submission($notApproved, $proposal));
+        self::assertTrue(proposal_allows_final_submission(['proposal_revision_accepted_submission_id' => 12], $proposal));
+        self::assertFalse(proposal_allows_final_submission(['proposal_revision_accepted_submission_id' => 12], ['id' => 13]));
+        self::assertFalse(proposal_allows_final_submission(['proposal_official_verdict' => 'FAILED', 'proposal_confirmed_at' => '2026-11-25 10:00:00'], $proposal));
         self::assertFalse(proposal_allows_final_submission([], $proposal));
     }
 }

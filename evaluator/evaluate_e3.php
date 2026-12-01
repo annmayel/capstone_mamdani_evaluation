@@ -1,12 +1,14 @@
 <?php
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../php/e3.php';
+require_once __DIR__ . '/../php/e3_criterion_comments.php';
 require_once __DIR__ . '/../php/fuzzy_engine.php';
 require_once __DIR__ . '/../php/submissions.php';
 require_once __DIR__ . '/../php/final_defense_assignments.php';
 if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 if (empty($_SESSION['user']) || $_SESSION['user']['role'] !== 'evaluator') { header('Location: ../index.php'); exit; }
 $projectId=(int)($_GET['project_id']??0);$requestedFinalSubmissionId=(int)($_GET['final_submission_id']??0);$evaluatorId=(int)$_SESSION['user']['id'];$submittedViewRequested=!empty($e3SubmittedView);
+if($submittedViewRequested&&$_SERVER['REQUEST_METHOD']==='POST'){http_response_code(405);header('Allow: GET, HEAD');exit('Submitted evaluations are read-only.');}
 $projectStmt=$pdo->prepare('SELECT * FROM projects WHERE id=? LIMIT 1');
 $projectStmt->execute([$projectId]);$project=$projectStmt->fetch(PDO::FETCH_ASSOC);
 if(!$project){header('Location: projects.php?evaluation_error=not_assigned');exit;}
@@ -19,11 +21,11 @@ if(!$finalSubmission||(int)($finalSubmission['project_id']??0)!==$projectId||($r
 if(!final_defense_evaluator_is_assigned($pdo,$projectId,(int)$finalSubmission['id'],$evaluatorId)){
  header('Location: evaluate_selection.php?project_id='.$projectId.'&evaluation_error=final_not_assigned');exit;
 }
-if($finalSubmission['status']==='submitted'){
+if(!$submittedViewRequested&&$finalSubmission['status']==='submitted'){
  $pdo->prepare("UPDATE student_submissions SET status='under_evaluation' WHERE id=? AND status='submitted'")->execute([(int)$finalSubmission['id']]);
  $finalSubmission['status']='under_evaluation';
 }
-$pdo->prepare('UPDATE final_defense_evaluator_assignments SET status=? WHERE project_id=? AND final_submission_id=? AND evaluator_id=? AND status=?')->execute(['in_evaluation',$projectId,(int)$finalSubmission['id'],$evaluatorId,'assigned']);
+if(!$submittedViewRequested)$pdo->prepare('UPDATE final_defense_evaluator_assignments SET status=? WHERE project_id=? AND final_submission_id=? AND evaluator_id=? AND status=?')->execute(['in_evaluation',$projectId,(int)$finalSubmission['id'],$evaluatorId,'assigned']);
 $criteria=e3_criteria();$errors=[];$success='';
 $existingStmt=$pdo->prepare('SELECT * FROM e3_evaluations WHERE project_id=? AND evaluator_id=? AND final_submission_id=? ORDER BY id DESC LIMIT 1');$existingStmt->execute([$projectId,$evaluatorId,(int)$finalSubmission['id']]);$existing=$existingStmt->fetch(PDO::FETCH_ASSOC)?:null;
 if($submittedViewRequested&&(!$existing||$existing['status']!=='submitted')){header('Location: evaluate_selection.php?project_id='.$projectId);exit;}
@@ -32,12 +34,9 @@ $panelRecommendation=$panelResult['calculated_score']===null?null:e3_stage_verdi
 $officialStmt=$pdo->prepare('SELECT * FROM e3_final_verdicts WHERE project_id=? AND final_submission_id=? AND published_at IS NOT NULL ORDER BY id DESC LIMIT 1');
 $officialStmt->execute([$projectId,(int)$finalSubmission['id']]);$officialResult=$officialStmt->fetch(PDO::FETCH_ASSOC)?:null;
 $evaluationLocked=($existing&&$existing['status']==='submitted')||$officialResult!==null;
-$form=$existing?:[];$commentValues=[];
-foreach($criteria as$code=>$criterion){$commentValues[$code]=(string)($form[$criterion['key'].'_comment']??'');}
-if($existing&&trim((string)($existing['revisions']??''))!== ''){
- $revisionLines=preg_split('/\R/',(string)$existing['revisions'])?:[];
- foreach($revisionLines as$line){if(preg_match('/^([^—]+) — (.*)$/',$line,$m)&&isset($commentValues[trim($m[1])])){$commentValues[trim($m[1])]=$m[2];}}
-}
+$form=$existing?:[];$commentValues=array_fill_keys(array_keys($criteria),'');
+$legacyRevisions=(string)($existing['revisions']??'');
+if($existing){try{$commentValues=array_replace($commentValues,e3_criterion_comments_get($pdo,(int)$existing['id'],$evaluatorId));}catch(Throwable $e){error_log('[E3 comments] '.$e->getMessage());http_response_code(503);exit('E3 criterion comments are unavailable.');}}
 $isSummary=(isset($_GET['summary'])&&$_GET['summary']==='1')||($_POST['flow']??'')==='summary'||($_POST['flow']??'')==='submit';
 if(isset($_GET['summary'])&&$_GET['summary']==='1'&&$_SERVER['REQUEST_METHOD']!=='POST'){
  $summaryComplete=$existing&&$existing['status']==='submitted';
@@ -49,29 +48,27 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   elseif($existing&&$existing['status']==='submitted'){$errors[]='This E3 evaluation has already been submitted and cannot be edited.';}
   elseif(($_POST['flow']??'summary')==='submit'&&!e3_evaluation_history_supports_e3($pdo)){$errors[]='The Final Hearing history schema is not ready. Apply sql/migrations/022_e3_evaluation_history_type.sql before submitting this evaluation.';}
  else{
-  foreach($criteria as$code=>$criterion){$key=$criterion['key'];if(array_key_exists($key,$_POST))$form[$key]=(string)$_POST[$key];$commentKey='comment_'.$criterion['key'];$commentValues[$code]=trim((string)($_POST[$commentKey]??''));}
+  foreach($criteria as$code=>$criterion){$key=$criterion['key'];if(array_key_exists($key,$_POST))$form[$key]=(string)$_POST[$key];$commentKey='comment_'.$criterion['key'];$commentValues[$code]=(string)($_POST[$commentKey]??'');}
   $form['remarks']=trim((string)($_POST['remarks']??''));$action=(string)($_POST['action']??'');$isDraft=$action==='draft';$validation=e3_validate_scores($_POST,!$isDraft);
   if(($validation['errors'])){$errors=array_merge($errors,$validation['errors']);}
   $flow=(string)($_POST['flow']??'summary');
   if(!$errors&&$isDraft){
    $scores=$validation['scores'];$total=$validation['total'];
-   $commentLines=[];foreach($criteria as$code=>$criterion){if($commentValues[$code]!=='')$commentLines[]=$code.' - '.$commentValues[$code];}
-   $commentText=implode("\n",$commentLines);$remarks=$form['remarks']!==''?$form['remarks']:null;
-   try{$pdo->beginTransaction();$values=[];foreach($criteria as$criterion){$key=$criterion['key'];$values[$key]=$scores[$key]??null;}
-    if($existing){$u=$pdo->prepare('UPDATE e3_evaluations SET fr1_1=?,fr1_2=?,fr1_3=?,fr1_4=?,arc2_1=?,arc2_2=?,arc2_3=?,dp3_1=?,dp3_2=?,pmd4_1=?,pmd4_2=?,pmd4_3=?,total_score=?,remarks=?,revisions=?,status=?,submitted_at=NULL WHERE id=?');$u->execute([$values['fr1_1'],$values['fr1_2'],$values['fr1_3'],$values['fr1_4'],$values['arc2_1'],$values['arc2_2'],$values['arc2_3'],$values['dp3_1'],$values['dp3_2'],$values['pmd4_1'],$values['pmd4_2'],$values['pmd4_3'],$total,$remarks,$commentText,'draft',(int)$existing['id']]);}
-    else{$i=$pdo->prepare('INSERT INTO e3_evaluations(project_id,evaluator_id,final_submission_id,fr1_1,fr1_2,fr1_3,fr1_4,arc2_1,arc2_2,arc2_3,dp3_1,dp3_2,pmd4_1,pmd4_2,pmd4_3,total_score,remarks,revisions,status,submitted_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL)');$i->execute([$projectId,$evaluatorId,(int)$finalSubmission['id'],$values['fr1_1'],$values['fr1_2'],$values['fr1_3'],$values['fr1_4'],$values['arc2_1'],$values['arc2_2'],$values['arc2_3'],$values['dp3_1'],$values['dp3_2'],$values['pmd4_1'],$values['pmd4_2'],$values['pmd4_3'],$total,$remarks,$commentText,'draft']);}
+   $remarks=$form['remarks']!==''?$form['remarks']:null;
+   try{$pdo->beginTransaction();$values=[];foreach($criteria as$criterion){$key=$criterion['key'];$values[]=$scores[$key]??null;}
+    if($existing){e3_comment_authorize($pdo,(int)$existing['id'],$evaluatorId,true);$u=$pdo->prepare('UPDATE e3_evaluations SET fr1_1=?,fr1_2=?,fr1_3=?,fr1_4=?,arc2_1=?,arc2_2=?,arc2_3=?,dp3_1=?,dp3_2=?,pmd4_1=?,pmd4_2=?,pmd4_3=?,total_score=?,remarks=? WHERE id=? AND evaluator_id=? AND final_submission_id=? AND status=?');$u->execute(array_merge($values,[$total,$remarks,(int)$existing['id'],$evaluatorId,(int)$finalSubmission['id'],'draft']));$draftId=(int)$existing['id'];}
+    else{$i=$pdo->prepare('INSERT INTO e3_evaluations(project_id,evaluator_id,final_submission_id,fr1_1,fr1_2,fr1_3,fr1_4,arc2_1,arc2_2,arc2_3,dp3_1,dp3_2,pmd4_1,pmd4_2,pmd4_3,total_score,remarks,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');$i->execute(array_merge([$projectId,$evaluatorId,(int)$finalSubmission['id']],$values,[$total,$remarks,'draft']));$draftId=(int)$pdo->lastInsertId();}
+    e3_criterion_comments_save($pdo,$draftId,$evaluatorId,$commentValues);
     $pdo->commit();$_SESSION['e3_flash']='E3 evaluation draft saved.';header('Location: evaluate_e3.php?project_id='.$projectId.'&final_submission_id='.(int)$finalSubmission['id']);exit;
    }catch(Throwable$e){if($pdo->inTransaction())$pdo->rollBack();log_workflow_database_error('e3_evaluation_draft','save_evaluator_draft',$e);$errors[]='The E3 evaluation draft could not be saved.';}
   }
    if(!$errors&&$flow==='submit'){
     $scores=$validation['scores'];$total=$validation['total'];
-    $commentLines=[];
-   foreach($criteria as$code=>$criterion){if($commentValues[$code]!=='')$commentLines[]=$code." \xE2\x80\x94 ".$commentValues[$code];}
-    $commentText=implode("\n",$commentLines);$remarks=$form['remarks']!==''?$form['remarks']:null;
+    $remarks=$form['remarks']!==''?$form['remarks']:null;
     try{
      $verdictForHistory=e3_stage_verdict_from_score($total);
-     e3_submit_evaluation($pdo,$projectId,$evaluatorId,(int)$finalSubmission['id'],$scores,$total,$remarks,$commentText,$verdictForHistory['label']);
-     $_SESSION['e3_flash']='E3 evaluation submitted. Total: '.number_format($total,2).'/100.';header('Location: evaluate_e3.php?project_id='.$projectId);exit;
+     e3_submit_evaluation($pdo,$projectId,$evaluatorId,(int)$finalSubmission['id'],$scores,$total,$remarks,$verdictForHistory['label'],$commentValues);
+     $_SESSION['e3_flash']='E3 evaluation submitted. Total: '.number_format($total,2).'/100.';header('Location: view_e3_evaluation.php?project_id='.$projectId.'&final_submission_id='.(int)$finalSubmission['id']);exit;
     }catch(LogicException $e){$errors[]=$e->getMessage();}catch(Throwable$e){log_workflow_database_error('e3_evaluation_submit','save_evaluator_scores_and_comments',$e);$errors[]='The E3 evaluation could not be saved.';}
   }
  }
@@ -97,7 +94,17 @@ $verdictState=$verdict===null?'pending':(str_starts_with($verdict['label'],'Pass
 <main class="main-content e3-main proposal-evaluation-main e3-workspace"><div class="evaluator-topbar"><button class="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="evaluator-sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="evaluator-topbar-end"><div class="account-avatar"><?=esc(strtoupper(substr($name,0,1)))?></div><span><?=esc($name)?></span></div></div>
 <a class="selection-back" href="<?=$isSummary?'evaluate_selection.php?project_id='.$projectId:'projects.php'?>">← <?=$isSummary?'Back to Evaluation Type':'Back to Assigned Projects'?></a>
 <nav class="e3-breadcrumb" aria-label="Breadcrumb"><a href="projects.php">Evaluation Workspace</a><span aria-hidden="true">›</span><span aria-current="page">Final Hearing Evaluation</span></nav>
-<header class="main-header e3-header proposal-page-header"><div class="main-header-text"><span class="page-eyebrow">Final hearing · CEIT-UR-E3</span><h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M5 5v11h14V5M8 21l4-5 4 5M8 11l2-2 2 2 2-3 2 3"/></svg><?=$isSummary?'Evaluation Summary':'Final Hearing Evaluation'?></h1><p>PART 1: GRADING RUBRIC — 100 POINTS · <?=esc($finalSubmission['original_filename'])?></p><a class="e3-btn secondary" href="view_submission.php?id=<?=esc($finalSubmission['id'])?>&amp;stage=final" target="_blank" rel="noopener">Open Final Paper PDF</a></div></header>
+<header class="main-header e3-header proposal-page-header"><div class="main-header-text"><span class="page-eyebrow">Final hearing · CEIT-UR-E3</span><h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M5 5v11h14V5M8 21l4-5 4 5M8 11l2-2 2 2 2-3 2 3"/></svg><?=$submittedViewRequested?'View Submitted Evaluation':($isSummary?'Evaluation Summary':'Final Hearing Evaluation')?></h1><p>PART 1: GRADING RUBRIC — 100 POINTS · <?=esc($finalSubmission['original_filename'])?></p><a class="e3-btn secondary" href="view_submission.php?id=<?=esc($finalSubmission['id'])?>&amp;stage=final" target="_blank" rel="noopener">Open Final Paper PDF</a></div></header>
+<?php if($legacyRevisions!==''):?><div class="e3-alert" role="status"><strong>Legacy feedback - review required</strong><p style="white-space:pre-wrap"><?=esc($legacyRevisions)?></p></div><?php endif;?>
+<?php if($existing && $existing['status']==='submitted'):?>
+<div class="proposal-submitted-note" role="status"><strong>Evaluation Submitted</strong><br>Your saved Final Hearing score sheet and feedback are available in read-only form.
+<div class="proposal-score-sheet-actions" role="group" aria-label="Individual final hearing score sheet actions">
+ <a class="proposal-score-sheet-button is-primary" href="download_e3_score_sheet.php?project_id=<?=esc($projectId)?>&amp;final_submission_id=<?=esc($finalSubmission['id'])?>&amp;download=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg><span>Download Score Sheet (PDF)</span></a>
+ <a class="proposal-score-sheet-button" href="download_e3_score_sheet.php?project_id=<?=esc($projectId)?>&amp;final_submission_id=<?=esc($finalSubmission['id'])?>" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6zM18 12h.01"/></svg><span>Print Score Sheet</span></a>
+ <a class="proposal-score-sheet-button" href="download_e3_score_sheet.php?project_id=<?=esc($projectId)?>&amp;final_submission_id=<?=esc($finalSubmission['id'])?>" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/></svg><span>View Previously Submitted Score Sheet</span></a>
+</div>
+</div>
+<?php endif;?>
 <?php if($success):?><div class="e3-alert success"><?=esc($success)?></div><?php endif;if($errors):?><div class="e3-alert error"><strong>Please review:</strong><ul><?php foreach(array_unique($errors)as$error):?><li><?=esc($error)?></li><?php endforeach;?></ul></div><?php endif;?>
 <section class="e3-panel-compact" aria-label="Panel evaluation result"><h2>Panel evaluation result</h2><dl>
 <div><dt>Panel evaluations submitted</dt><dd><?=esc($panelResult['evaluator_count'])?></dd></div>
@@ -146,7 +153,7 @@ $verdictState=$verdict===null?'pending':(str_starts_with($verdict['label'],'Pass
 <section class="summary-layout"><div class="summary-breakdown"><h2>Score Breakdown</h2><?php foreach($categoryTotals as$cat=>$max):?><div class="breakdown-row"><div><span><?=esc($cat)?></span><small>Max <?= $max ?> points</small></div><strong><?=number_format($categoryScores[$cat]??0,2)?> <small>/ <?= $max ?></small></strong></div><div class="breakdown-track"><i style="width:<?= $max?min(100,(($categoryScores[$cat]??0)/$max)*100):0?>%"></i></div><?php endforeach;?><div class="raw-score-card"><span>Total Raw Score</span><strong><?=number_format($rawTotal,2)?> <small>/ 100</small></strong></div></div>
 <aside class="mamdani-card"><span class="summary-label">Mamdani Result</span><strong><?=esc($trace?$trace['defuzz']:($verdict?$rawTotal:'0.00'))?><small>/100</small></strong><p><?=esc($trace?$trace['rating']:($verdict?$verdict['label']:''))?></p></aside></section>
 <section class="final-verdict <?=$verdict&&str_starts_with($verdict['label'],'PASSED')?'passing':''?>"><span>Final Verdict</span><strong><?=esc($verdict?$verdict['label']:'Pending')?></strong><p><?=esc($verdict?$verdict['description']:'Complete the rubric to generate a verdict.')?></p></section>
-<section class="revision-summary"><h2>Revisions / Comments by Criterion</h2><?php $hasComment=false;foreach($criteria as$code=>$criterion):if($commentValues[$code]!==''){$hasComment=true;}endforeach; if(!$hasComment):?><p class="muted-comment">No individual criterion comments were added.</p><?php else:foreach($criteria as$code=>$criterion):if($commentValues[$code]!==''):?><article><span><?=esc($code)?></span><div><h3><?=esc($criterion['label'])?></h3><p><?=esc($commentValues[$code])?></p></div></article><?php endif;endforeach;endif;?></section>
+<section class="revision-summary"><h2>Revisions / Comments by Criterion</h2><?php $hasComment=false;foreach($criteria as$code=>$criterion):if($commentValues[$code]!==''){$hasComment=true;}endforeach; if(!$hasComment):?><p class="muted-comment">No individual criterion comments were added.</p><?php else:foreach($criteria as$code=>$criterion):if($commentValues[$code]!==''):?><article><span><?=esc($code)?></span><div><h3><?=esc($criterion['label'])?></h3><p style="white-space:pre-wrap"><?=esc($commentValues[$code])?></p></div></article><?php endif;endforeach;endif;?></section>
 <form method="post" class="summary-submit"><input type="hidden" name="csrf" value="<?=esc(csrf_token())?>"><input type="hidden" name="flow" value="submit">
 <?php foreach($criteria as$code=>$criterion):?><input type="hidden" name="<?=esc($criterion['key'])?>" value="<?=esc($fieldValue($criterion['key']))?>"><input type="hidden" name="comment_<?=esc($criterion['key'])?>" value="<?=esc($commentValues[$code])?>"><?php endforeach;?> <input type="hidden" name="remarks" value="<?=esc($fieldValue('remarks'))?>"><div class="e3-actions"><a class="e3-btn secondary" href="evaluate_e3.php?project_id=<?=$projectId?>">Back</a><?php if(!$evaluationLocked):?><button class="e3-btn primary" type="submit">Submit Evaluation</button><?php else:?><strong class="e3-locked-message">Evaluation is locked</strong><?php endif;?></div></form>
 <?php endif;?>

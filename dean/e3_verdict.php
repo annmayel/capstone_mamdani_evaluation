@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../php/e3.php';
+require_once __DIR__ . '/../php/e3_criterion_comments.php';
 require_once __DIR__ . '/../php/fuzzy_engine.php';
 require_once __DIR__ . '/../php/submissions.php';
 require_once __DIR__ . '/../php/stage_submission_migration.php';
@@ -178,6 +179,7 @@ $proposalSubmission = null;
 $finalSubmission = null;
 $consolidated = null;
 $individualEvaluations = [];
+$individualComments = [];
 $existing = null;
 $publishedForCurrentSubmission = false;
 $canReconfirm = false;
@@ -208,6 +210,7 @@ if ($project) {
     );
     $individualStmt->execute([$projectId, 'submitted', (int) $finalSubmission['id']]);
     $individualEvaluations = $individualStmt->fetchAll(PDO::FETCH_ASSOC);
+    try { $individualComments = e3_comments_for_submission($pdo, $projectId, (int)$finalSubmission['id']); } catch (Throwable $e) { error_log('[E3 comments] '.$e->getMessage()); http_response_code(503); exit('E3 criterion comments are unavailable.'); }
   }
   $existingStmt = $pdo->prepare('SELECT * FROM e3_final_verdicts WHERE project_id = ? LIMIT 1');
   $existingStmt->execute([$projectId]);
@@ -343,16 +346,16 @@ if ($project) {
       <?php if (!empty($individualEvaluations)): ?>
         <h3 style="margin-top:20px">Confidential Individual E3 Evaluations</h3>
         <div class="e3-verdict-evaluator-list">
-        <?php foreach ($individualEvaluations as $individual): $individualCriterionComments = []; foreach (preg_split('/\R/', (string) ($individual['revisions'] ?? '')) ?: [] as $commentLine) { if (preg_match('/^([^—]+) — (.*)$/u', $commentLine, $commentMatch)) { $individualCriterionComments[trim($commentMatch[1])] = trim($commentMatch[2]); } } ?>
+        <?php foreach ($individualEvaluations as $individual): $individualCriterionComments = $individualComments[(int)$individual['id']] ?? []; ?>
           <article class="e3-verdict-evaluator">
             <header><div><strong><?=esc($individual['full_name'])?></strong><small><?=esc($individual['email'])?> · <?=esc($individual['submitted_at'] ?? $individual['created_at'] ?? 'Submission time unavailable')?></small></div><strong><?=number_format((float) $individual['total_score'], 2)?> / 100</strong></header>
             <div class="e3-verdict-evaluator-scores">
               <?php foreach (e3_criteria() as $code => $criterion): ?>
-                <div><span><?=esc($code)?> · <?=esc($criterion['label'])?></span><strong><?=number_format((float) $individual[$criterion['key']], 2)?> / <?=esc($criterion['maximum'])?></strong><?php if (!empty($individualCriterionComments[$code])): ?><small><?=nl2br(esc($individualCriterionComments[$code]))?></small><?php endif; ?></div>
+                <div><span><?=esc($code)?> · <?=esc($criterion['label'])?></span><strong><?=number_format((float) $individual[$criterion['key']], 2)?> / <?=esc($criterion['maximum'])?></strong><?php if (isset($individualCriterionComments[$code]) && $individualCriterionComments[$code] !== ''): ?><small style="white-space:pre-wrap"><?=esc($individualCriterionComments[$code])?></small><?php endif; ?></div>
               <?php endforeach; ?>
             </div>
             <?php if (trim((string) ($individual['remarks'] ?? '')) !== ''): ?><p><strong>Evaluator comments:</strong><br><?=nl2br(esc($individual['remarks']))?></p><?php endif; ?>
-            <?php if (trim((string) ($individual['revisions'] ?? '')) !== ''): ?><p><strong>Evaluator revisions:</strong><br><?=nl2br(esc($individual['revisions']))?></p><?php endif; ?>
+            <?php if ((string) ($individual['revisions'] ?? '') !== ''): ?><p><strong>Legacy evaluator feedback - review required (item codes not inferred):</strong><br><span style="white-space:pre-wrap"><?=esc($individual['revisions'])?></span></p><?php endif; ?>
           </article>
         <?php endforeach; ?>
         </div>

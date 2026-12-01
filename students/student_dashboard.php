@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../php/fuzzy_engine.php';
 require_once __DIR__ . '/../php/e3.php';
+require_once __DIR__ . '/../php/e3_criterion_comments.php';
 require_once __DIR__ . '/../php/proposal_evaluation.php';
 require_once __DIR__ . '/../php/submissions.php';
 require_once __DIR__ . '/../php/student_auth.php';
@@ -159,13 +160,16 @@ if ($project) {
                 $finalDefenseRecommendation = e3_stage_verdict_from_score(
                     (float) $finalDefenseComputedResult['calculated_score']
                 );
+                $structuredFeedback = e3_comments_for_submission($pdo, (int)$project['id'], (int)$latestFinalSubmission['id']);
                 foreach ($finalDefenseComputedResult['evaluations'] as $finalEvaluation) {
                     $remarks = trim((string) ($finalEvaluation['remarks'] ?? ''));
-                    $revisions = trim((string) ($finalEvaluation['revisions'] ?? ''));
-                    if ($remarks !== '' || $revisions !== '') {
+                    $revisions = (string) ($finalEvaluation['revisions'] ?? '');
+                    $comments = $structuredFeedback[(int)$finalEvaluation['id']] ?? [];
+                    if ($remarks !== '' || $revisions !== '' || array_filter($comments, static fn($comment) => $comment !== '')) {
                         $finalDefenseFeedback[] = [
                             'remarks' => $remarks,
                             'revisions' => $revisions,
+                            'criterion_comments' => $comments,
                             'submitted_at' => $finalEvaluation['submitted_at'] ?? null,
                         ];
                     }

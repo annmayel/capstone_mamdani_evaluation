@@ -36,5 +36,14 @@ if (!str_contains($submittedE3View, '$e3SubmittedView = true') || !str_contains(
 if (!str_contains($e3, "if(\$submittedViewRequested&&(!\$existing||\$existing['status']!=='submitted'))")) {
     throw new RuntimeException('Submitted E3 view must reject missing or unsubmitted evaluation records.');
 }
+$download = strpos($e3, 'Download Score Sheet (PDF)');
+$print = strpos($e3, 'Print Score Sheet');
+$view = strpos($e3, 'View Previously Submitted Score Sheet');
+if ($download === false || $print === false || $view === false || !($download < $print && $print < $view)) {
+    throw new RuntimeException('Submitted E3 actions must match the Proposal action order.');
+}
+if (!str_contains($e3, "if(\$submittedViewRequested&&\$_SERVER['REQUEST_METHOD']==='POST')")) {
+    throw new RuntimeException('Submitted E3 view must reject POST requests.');
+}
 
 echo "evaluator_evaluation_routing: ok\n";
