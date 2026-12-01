@@ -49,7 +49,7 @@ if ($project) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Published CEIT-UR-E3 Verdict</title>
-  <link rel="stylesheet" href="../assets/style.css?v=20261124">
+  <link rel="stylesheet" href="../assets/style.css?v=20261202-csucc">
 </head>
 <body>
 <main class="main-content" style="margin-left:0;width:100%">

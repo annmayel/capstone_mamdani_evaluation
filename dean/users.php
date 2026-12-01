@@ -100,7 +100,7 @@ sort($departments);
 ?>
 <!doctype html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manage Users</title>
-<link rel="stylesheet" href="../assets/style.css?v=20261114-otp">
+<link rel="stylesheet" href="../assets/style.css?v=20261202-csucc">
 <link rel="icon" type="image/png" href="../favicon.png?v=20261016">
 <script defer src="../assets/dean-table.js"></script>
 </head><body class="dean-module-page dean-users-page">

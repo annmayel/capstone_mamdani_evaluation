@@ -25,7 +25,7 @@ $finalNextStep = $officialVerdict['next_step'] ?? '';
 ?>
 <!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Report</title>
-<link rel="stylesheet" href="../assets/style.css?v=20261112"><link rel="icon" type="image/png" href="../favicon.png?v=20261016"></head><body class="dean-module-page dean-report-page">
+<link rel="stylesheet" href="../assets/style.css?v=20261202-csucc"><link rel="icon" type="image/png" href="../favicon.png?v=20261016"></head><body class="dean-module-page dean-report-page">
   <div class="report-preview">
     <header class="report-header"><div><p class="report-kicker">CAPSTONE EVALUATION SYSTEM / OFFICIAL EVALUATION</p><h1><?=esc($project['title'])?></h1><p>Academic evaluation report and fuzzy decision trace.</p></div><div class="report-actions"><button class="btn ghost" id="printBtn">Print</button><button class="btn primary" id="pdfBtn">Download PDF</button></div></header>
     <section class="report-meta"><div><span>Project</span><strong><?=esc($project['title'])?></strong></div><div><span>Group</span><strong><?=esc($project['group_name'] ?: 'Not set')?></strong></div><div><span>Adviser</span><strong><?=esc($project['adviser'] ?: 'Not set')?></strong></div></section>

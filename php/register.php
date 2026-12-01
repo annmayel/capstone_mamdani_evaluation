@@ -147,7 +147,7 @@ $firstInvalidField = (string) array_key_first($fieldErrors);
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Create Account | Fuzzy Score</title>
-	<link rel="stylesheet" href="<?= $assetPrefix ?>assets/style.css?v=20261119-registration">
+	<link rel="stylesheet" href="<?= $assetPrefix ?>assets/style.css?v=20261202-csucc">
 	<link rel="icon" type="image/png" href="<?= $assetPrefix ?>images_bgnd/favicon.png">
 </head>
 <body class="register-page">

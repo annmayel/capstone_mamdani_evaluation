@@ -29,7 +29,7 @@ $pdfUrl = '../evaluator/view_submission.php?id=' . $submissionId;
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>View Submission - <?= $filename ?></title>
-  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="../assets/style.css?v=20261202-csucc">
   <link rel="icon" type="image/png" href="../favicon.png?v=20261016">
 </head>
 <body class="dean-document-page">

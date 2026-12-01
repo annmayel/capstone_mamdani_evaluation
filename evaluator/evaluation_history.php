@@ -28,7 +28,7 @@ $averageScore = $history ? $scoreTotal / count($history) : null;
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Evaluation History</title>
-  <link rel="stylesheet" href="../assets/style.css?v=20260918">
+  <link rel="stylesheet" href="../assets/style.css?v=20261202-csucc">
   <link rel="stylesheet" href="evaluator-content.css?v=20261202">
   <link rel="stylesheet" href="evaluator-typography.css?v=20261202">
   <link rel="icon" type="image/png" href="../favicon.png?v=20261016">

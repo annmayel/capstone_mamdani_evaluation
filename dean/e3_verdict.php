@@ -118,7 +118,7 @@ if ($projectId <= 0) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>IT Chairperson E3 Verdict Management</title>
-    <link rel="stylesheet" href="../assets/style.css?v=20261124">
+    <link rel="stylesheet" href="../assets/style.css?v=20261202-csucc">
     <link rel="stylesheet" href="e3-verdict.css?v=20261124">
   </head>
   <body>
@@ -319,7 +319,7 @@ if ($project) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>IT Chairperson E3 Verdict</title>
-  <link rel="stylesheet" href="../assets/style.css?v=20261124">
+  <link rel="stylesheet" href="../assets/style.css?v=20261202-csucc">
   <link rel="stylesheet" href="e3-verdict.css?v=20261124">
 </head>
 <body>

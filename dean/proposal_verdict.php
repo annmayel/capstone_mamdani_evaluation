@@ -169,7 +169,7 @@ if ($project) {
 ?>
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proposal Verdict Review</title><link rel="stylesheet" href="../assets/style.css?v=20261124"><link rel="stylesheet" href="proposal-verdict.css?v=20261124"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proposal Verdict Review</title><link rel="stylesheet" href="../assets/style.css?v=20261202-csucc"><link rel="stylesheet" href="proposal-verdict.css?v=20261124"></head>
 <body class="proposal-verdict-page">
 <main class="proposal-verdict-shell">
   <a class="proposal-review-back" href="submissions.php">← Back to Capstone Submissions</a>

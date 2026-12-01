@@ -5,7 +5,7 @@ require_dean_access();
 ?>
 <!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fuzzy Simulator</title>
-<link rel="stylesheet" href="../assets/style.css?v=20261112">
+<link rel="stylesheet" href="../assets/style.css?v=20261202-csucc">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <link rel="icon" type="image/png" href="../favicon.png?v=20261016">
 </head><body class="dean-module-page dean-simulator-page">

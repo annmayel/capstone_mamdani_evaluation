@@ -47,7 +47,7 @@ try {
 ?>
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Capstone Submissions</title><link rel="stylesheet" href="../assets/style.css?v=20261112"><link rel="icon" type="image/png" href="../favicon.png?v=20261016"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Capstone Submissions</title><link rel="stylesheet" href="../assets/style.css?v=20261202-csucc"><link rel="icon" type="image/png" href="../favicon.png?v=20261016"></head>
 <body class="dean-module-page dean-submissions-page">
 <main class="dean-submissions-shell">
   <h2>Capstone Submissions</h2>

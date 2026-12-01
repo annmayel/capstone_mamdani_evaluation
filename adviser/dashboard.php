@@ -24,7 +24,7 @@ $projects = $projectStmt->fetchAll(PDO::FETCH_ASSOC);
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Adviser Dashboard | Capstone Evaluation System</title>
-	<link rel="stylesheet" href="../assets/style.css?v=20261114-otp">
+	<link rel="stylesheet" href="../assets/style.css?v=20261202-csucc">
 	<link rel="icon" type="image/png" href="../favicon.png?v=20261016">
 </head>
 <body class="dean-module-page adviser-dashboard">

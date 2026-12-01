@@ -76,7 +76,7 @@ sort($ratingOptions);
 ?>
 <!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Analytics</title>
-<link rel="stylesheet" href="../assets/style.css?v=20261112">
+<link rel="stylesheet" href="../assets/style.css?v=20261202-csucc">
 <link rel="icon" type="image/png" href="../favicon.png?v=20261016">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head><body class="dean-module-page dean-analytics-page">

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Loading - Capstone Evaluation System</title>
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=20261202-csucc">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <style>
     .loading-page {

@@ -175,7 +175,7 @@ $email = trim((string) ($_SESSION['user']['email'] ?? ''));
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Evaluate Submission</title>
-  <link rel="stylesheet" href="../assets/style.css?v=20261124">
+  <link rel="stylesheet" href="../assets/style.css?v=20261202-csucc">
   <link rel="stylesheet" href="evaluator-content.css?v=20261202">
   <link rel="stylesheet" href="evaluator-typography.css?v=20261202">
   <link rel="stylesheet" href="evaluate_selection.css?v=20261124">

@@ -153,7 +153,7 @@ if ($selectedStage === 'final') {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Assign Evaluators</title>
-  <link rel="stylesheet" href="../assets/style.css?v=20261112">
+  <link rel="stylesheet" href="../assets/style.css?v=20261202-csucc">
   <style>
     .assignment-page {
       --assignment-ink: #10232a;

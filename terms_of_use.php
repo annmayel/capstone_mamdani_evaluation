@@ -6,7 +6,7 @@ require_once __DIR__ . '/config.php';
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Terms of Use | Fuzzy Score</title>
-  <link rel="stylesheet" href="assets/style.css?v=20261104">
+  <link rel="stylesheet" href="assets/style.css?v=20261202-csucc">
   <style>
     body { margin:0; font-family:Arial,sans-serif; background:#f5f3f0; color:#10232a; }
     .policy-shell { max-width:900px; margin:48px auto; padding:32px 24px; background:#fff; border:1px solid #d8d2ca; border-radius:14px; box-shadow:0 12px 28px rgba(16,35,42,.08); }

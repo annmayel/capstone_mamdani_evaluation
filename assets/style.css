@@ -3250,3 +3250,37 @@ body.setup-page {
 .e3-workspace .e3-recommendation.is-pending > strong,
 .e3-workspace .e3-official-verdict.is-pending { background:#fff8cc; color:#4D4D4D; }
 .proposal-score-sheet-button.is-primary { border-color:#007a00; background:#007a00; }
+
+.home-page .home-kicker,
+.home-page .home-kicker span,
+.home-page .home-text-link span,
+.home-page .home-nav a:hover,
+.home-page .home-nav .nav-login span,
+.home-page .hero-scroll-note .scroll-line,
+.home-page .home-section .section-label,
+.home-page .method-ribbon b,
+.home-page .method-ribbon strong,
+.home-page .home-footer h3,
+.home-page .home-footer .footer-links a { color:#F9DC07; }
+.home-page .home-section .section-label { color:#003300; }
+.home-page .home-kicker span,
+.home-page .hero-scroll-note .scroll-line { background:#F9DC07; }
+.home-page .hero-copy h1 em,
+.home-page .home-section h2 em,
+.home-page .institution-section h2 em,
+.home-page .contact-band h2 em { color:#F9DC07; }
+.home-page .home-button-accent {
+  background:#007a00;
+  color:#fff;
+  box-shadow:0 7px 17px rgba(0,51,0,.24);
+}
+.home-page .home-button-accent:hover { background:#006600; }
+.home-page .home-submit { background:#003300; color:#fff; }
+.home-page .home-submit:hover { background:#007a00; }
+.home-page .home-submit span,
+.home-page .register-prompt a,
+.home-page .home-password-toggle:hover,
+.home-page .home-password-toggle:focus { color:#006b00; }
+.home-page .home-footer { background:#003300; }
+.home-page .home-nav .nav-login:hover { border-color:#F9DC07; color:#F9DC07; }
+.home-page .home-login-panel { background:rgba(255,255,255,.98); }

@@ -27,7 +27,7 @@ $initialVisibleCount = min(10, $ruleCount);
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Predefined Fuzzy Rules</title>
-  <link rel="stylesheet" href="../assets/style.css?v=20261112">
+  <link rel="stylesheet" href="../assets/style.css?v=20261202-csucc">
   <link rel="icon" type="image/png" href="../favicon.png?v=20261016">
   <style>
     .dean-module-page.fuzzy-rules-module-page {
