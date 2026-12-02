@@ -3386,3 +3386,79 @@ body.setup-page {
 .home-page .home-footer { background:#003300; }
 .home-page .home-nav .nav-login:hover { border-color:#F9DC07; color:#F9DC07; }
 .home-page .home-login-panel { background:rgba(255,255,255,.98); }
+
+/* CSUCC registration theme. Keep all overrides scoped to the registration page. */
+.register-page {
+  --register-navy:var(--primary-dark);
+  --register-blue:var(--primary-grey);
+  --register-brown:var(--accent-brown);
+  --register-brown-dark:var(--primary-dark);
+  --register-paper:var(--bg-light);
+  color:var(--primary-dark);
+  background-color:var(--primary-dark);
+}
+.register-page:before {
+  background:linear-gradient(180deg,rgba(0,51,0,.54) 0,rgba(0,51,0,.34) 18%,rgba(0,51,0,.46) 100%);
+}
+.register-page .register-nav a:hover,
+.register-page .register-nav a:focus-visible,
+.register-page .register-login-link span { color:var(--accent-beige); }
+.register-page .register-login-link:hover,
+.register-page .register-login-link:focus-visible { border-color:var(--accent-beige); }
+.register-page .register-heading-icon { color:var(--accent-beige); }
+.register-page .register-card {
+  border-color:var(--border-color);
+  background:#fff;
+  box-shadow:0 18px 45px rgba(0,51,0,.24),0 0 0 3px rgba(0,153,0,.05),inset 0 0 0 1px rgba(255,255,255,.9);
+}
+.register-page .register-heading { border-bottom-color:var(--border-color); }
+.register-page .register-heading h1,
+.register-page .register-form label { color:var(--primary-dark); }
+.register-page .register-heading p:last-child,
+.register-page .register-form label small,
+.register-page .register-form .register-field-feedback { color:var(--primary-grey); }
+.register-page .register-form input,
+.register-page .register-form select {
+  border-color:var(--border-color);
+  color:var(--primary-dark);
+}
+.register-page .register-form input::placeholder { color:var(--primary-grey); }
+.register-page .register-form input:focus,
+.register-page .register-form select:focus {
+  border-color:var(--accent-brown);
+  box-shadow:0 0 0 3px rgba(0,153,0,.14);
+}
+.register-page .register-form input.is-valid {
+  border-color:var(--accent-brown);
+  box-shadow:0 0 0 2px rgba(0,153,0,.1);
+}
+.register-page .register-form .register-field-feedback.is-valid { color:var(--primary-dark); }
+.register-page .register-actions { border-top-color:var(--border-color); }
+.register-page .create-account-button {
+  border-color:var(--accent-brown);
+  background:var(--accent-brown);
+  box-shadow:0 7px 15px rgba(0,51,0,.17);
+}
+.register-page .create-account-button:hover {
+  border-color:var(--primary-dark);
+  background:var(--primary-dark);
+  box-shadow:0 9px 18px rgba(0,51,0,.24);
+}
+.register-page .create-account-button:active { background:var(--primary-dark); }
+.register-page .create-account-button:focus-visible,
+.register-page .back-login-button:focus-visible {
+  outline-color:rgba(0,153,0,.28);
+}
+.register-page .back-login-button {
+  border-color:var(--accent-brown);
+  color:var(--primary-dark);
+}
+.register-page .back-login-button:hover {
+  border-color:var(--accent-brown);
+  background:var(--bg-light);
+  color:var(--primary-dark);
+}
+.register-page .password-toggle { color:var(--primary-dark); }
+.register-page .password-toggle:hover,
+.register-page .password-toggle:focus-visible { color:var(--accent-brown); }
+.register-page .password-toggle:focus-visible { outline-color:var(--accent-brown); }

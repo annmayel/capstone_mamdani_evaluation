@@ -189,7 +189,7 @@ $registrationNote = $role === 'student'
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Create Account | Fuzzy Score</title>
-	<link rel="stylesheet" href="<?= $assetPrefix ?>assets/style.css?v=20261202-csucc">
+	<link rel="stylesheet" href="<?= $assetPrefix ?>assets/style.css?v=20261202-csucc-register2">
 	<link rel="icon" type="image/png" href="<?= $assetPrefix ?>images_bgnd/favicon.png">
 </head>
 <body class="register-page">
