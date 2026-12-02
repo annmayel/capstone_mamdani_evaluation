@@ -3251,6 +3251,108 @@ body.setup-page {
 .e3-workspace .e3-official-verdict.is-pending { background:#fff8cc; color:#4D4D4D; }
 .proposal-score-sheet-button.is-primary { border-color:#007a00; background:#007a00; }
 
+/* Student Portal sidebar: stable 228px navigation with an independently scrolling main area. */
+.student-portal .student-shell {
+  height:100vh;
+  min-height:100vh;
+  overflow:hidden;
+}
+.student-portal .student-sidebar,
+.student-portal .student-sidebar.is-collapsed {
+  width:228px;
+  flex:0 0 228px;
+  height:100vh;
+  min-height:560px;
+  position:sticky;
+  top:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  padding:16px 14px 14px;
+  transition:none;
+}
+.student-portal .student-brand-row { gap:8px; }
+.student-portal .student-brand { justify-content:flex-start; }
+.student-portal .student-brand strong {
+  font-size:12px;
+  letter-spacing:.2px;
+  line-height:1.2;
+  white-space:normal;
+}
+.student-portal .student-sidebar-toggle { display:none; }
+.student-portal .student-brand-copy,
+.student-portal .student-nav-label,
+.student-portal .student-nav-text,
+.student-portal .student-sidebar-user-info { display:block; }
+.student-portal .student-nav-section { display:block; }
+.student-portal .student-nav-label {
+  margin:0 10px 6px;
+  color:rgba(255,255,255,.72);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.75px;
+  line-height:1.35;
+  text-transform:uppercase;
+}
+.student-portal .student-nav a,
+.student-portal .student-sidebar-footer a {
+  font-size:14px;
+  line-height:1.35;
+}
+.student-portal .student-nav a { min-height:42px; }
+.student-portal .student-sidebar-footer a { font-size:14px; }
+.student-portal .student-main {
+  height:100vh;
+  min-width:0;
+  flex:1 1 auto;
+  overflow-x:hidden;
+  overflow-y:auto;
+}
+@media (max-width:680px) {
+  .student-portal .student-shell {
+    display:block;
+    height:auto;
+    min-height:100vh;
+    overflow:visible;
+  }
+  .student-portal .student-sidebar,
+  .student-portal .student-sidebar.is-collapsed {
+    position:relative;
+    top:auto;
+    width:100%;
+    height:auto;
+    min-height:0;
+    flex:none;
+    overflow:visible;
+  }
+  .student-portal .student-main {
+    height:auto;
+    overflow:visible;
+  }
+  .student-portal .student-nav,
+  .student-portal .student-sidebar.is-collapsed .student-nav {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .student-portal .student-nav a,
+  .student-portal .student-sidebar.is-collapsed .student-nav a {
+    justify-content:flex-start;
+    font-size:14px;
+  }
+  .student-portal .student-sidebar-footer a {
+    justify-content:flex-start;
+    font-size:14px;
+  }
+  .student-portal .student-sidebar-user {
+    justify-content:flex-start;
+  }
+  .student-portal .student-sidebar-user-info { display:block; }
+}
+@media (max-width:380px) {
+  .student-portal .student-nav,
+  .student-portal .student-sidebar.is-collapsed .student-nav {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+
 .home-page .home-kicker,
 .home-page .home-kicker span,
 .home-page .home-text-link span,

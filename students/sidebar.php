@@ -25,9 +25,6 @@ $sidebarSections = [
       <img class="student-brand-mark" src="../images_bgnd/CSUCC%20LOGO.png" alt="" aria-hidden="true">
       <span class="student-brand-copy"><strong>CAPSTONE EVALUATION SYSTEM</strong><small>STUDENT PORTAL</small></span>
     </a>
-    <button class="student-sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-controls="student-nav" aria-expanded="true" title="Collapse sidebar">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 18-6-6 6-6"/></svg>
-    </button>
   </div>
   <nav class="student-nav" id="student-nav" aria-label="Student navigation">
     <?php foreach ($sidebarSections as $section): ?>
@@ -54,35 +51,3 @@ $sidebarSections = [
     <div class="student-sidebar-user-info"><strong><?= esc($sidebarName) ?></strong><small><?= esc($sidebarEmail) ?></small></div>
   </div>
 </aside>
-<script>
-(() => {
-  const sidebar = document.getElementById('student-sidebar');
-  const toggle = sidebar?.querySelector('.student-sidebar-toggle');
-  if (!sidebar || !toggle) return;
-
-  const narrowDesktop = window.matchMedia('(min-width: 681px) and (max-width: 850px)').matches;
-  let savedState = null;
-  try {
-    savedState = localStorage.getItem('student-sidebar-state');
-  } catch (error) {
-    savedState = null;
-  }
-
-  const setCollapsed = (collapsed, persist = false) => {
-    sidebar.classList.toggle('is-collapsed', collapsed);
-    toggle.setAttribute('aria-expanded', String(!collapsed));
-    toggle.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
-    toggle.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
-    if (persist) {
-      try {
-        localStorage.setItem('student-sidebar-state', collapsed ? 'collapsed' : 'expanded');
-      } catch (error) {
-        return;
-      }
-    }
-  };
-
-  setCollapsed(savedState ? savedState === 'collapsed' : narrowDesktop);
-  toggle.addEventListener('click', () => setCollapsed(!sidebar.classList.contains('is-collapsed'), true));
-})();
-</script>

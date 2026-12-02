@@ -222,7 +222,7 @@ $revisionProgressLabel = match ($revisionUploadState) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Project Submission - Capstone Evaluation System - Student Portal</title>
-  <link rel="stylesheet" href="../assets/style.css?v=20261202-csucc">
+  <link rel="stylesheet" href="../assets/style.css?v=20261202-student-sidebar">
   <link rel="stylesheet" href="proposal-results.css?v=20261127-final-defense-results">
   <link rel="stylesheet" href="final-defense.css?v=20261126">
   <link rel="icon" type="image/png" href="../favicon.png?v=20261016">
