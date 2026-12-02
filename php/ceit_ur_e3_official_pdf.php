@@ -85,6 +85,7 @@ function ceit_ur_e3_official_pdf(array $record, array $comments): string
         $slotsByPage[$page][] = [$top,$bottom,$item[0],$item[1]];
     }
     $stage = e3_stage_verdict_from_score($validation['total']);
+    $individualVerdict = e3_verdict((float)$validation['total']);
     for ($page=1; $page<=4; ++$page) {
         $id = $pdf->importPage($page); $size = $pdf->getTemplateSize($id);
         $pdf->AddPage($size['orientation'], [$size['width'],$size['height']]); $pdf->useTemplate($id);
@@ -97,16 +98,24 @@ function ceit_ur_e3_official_pdf(array $record, array $comments): string
         if ($page===2) {
             $draw(490,279,number_format($validation['total'],2,'.',''),45);
             $draw(240,330,number_format($validation['total'],2,'.',''),45);
-            $score=$validation['total']; $top=$score>=95?400.8:($score>=80?438.8:($score>=60?478.6:($score>=50?527.1:573.4)));
+            $verdictRows = [
+                'PASSED / APPROVED (No Revision)' => 400.8,
+                'PASSED / APPROVED (Minor Revision)' => 438.8,
+                'PASSED / APPROVED (Major Revision)' => 478.6,
+                'REDEFENSE' => 527.1,
+                'FAILED' => 573.4,
+            ];
+            $top = $verdictRows[$individualVerdict['label']];
             $pdf->SetLineWidth(0.7);$pdf->Line(63.5,$top+2,70.5,$top+9);$pdf->Line(70.5,$top+2,63.5,$top+9);
         }
         if ($page===4) {
-            $draw(58,170,'Individual raw score: '.number_format($validation['total'],2,'.','').' / 100',470);
-            $draw(58,183,'Mamdani fuzzy output: '.number_format((float)$stage['fuzzy']['defuzz'],2,'.','').' / 100',470);
-            $draw(58,196,'Individual recommendation: '.$stage['label'],470);
-            $draw(58,209,'Official verdict: '.(string)($record['published_official_verdict']??'Pending confirmation'),470);
+            $draw(58,170,'Evaluator raw rubric score: '.number_format($validation['total'],2,'.','').' / 100',470);
+            $draw(58,182,'Mamdani fuzzy output: '.number_format((float)$stage['fuzzy']['defuzz'],2,'.','').' / 100',470);
+            $draw(58,194,'Mamdani recommendation: '.$stage['label'],470);
+            $draw(58,206,'Evaluator score-band verdict: '.$individualVerdict['label'].' ('.$individualVerdict['range'].')',470);
+            $draw(58,218,'IT Chairperson official panel verdict: '.(string)($record['published_official_verdict']??'Pending confirmation'),470);
             $subtotals=[];foreach($criteria as $criterion){$category=$criterion['category'];$subtotals[$category]=($subtotals[$category]??0)+(float)$validation['scores'][$criterion['key']];}
-            $y=230;foreach($subtotals as $category=>$subtotal){$draw(58,$y,$category.': '.number_format($subtotal,2,'.',''),470);$y+=13;}
+            $y=240;foreach($subtotals as $category=>$subtotal){$draw(58,$y,$category.': '.number_format($subtotal,2,'.',''),470);$y+=13;}
         }
         foreach ($slotsByPage[$page] ?? [] as [$top,$bottom,$code,$comment]) {
             if ($pdf->GetStringWidth($encode($code))>62) {

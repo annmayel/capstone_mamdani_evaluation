@@ -37,7 +37,7 @@ function e3_verdict(float $score): array
     if ($score >= 80) {
         return [
             'label' => 'PASSED / APPROVED (Minor Revision)',
-            'range' => '80-below 95',
+            'range' => '80 to less than 95',
             'description' => 'Typographical, formatting, or minimal documentation adjustments before documents are routed.',
             'action' => 'Complete the required minor revisions before documents are routed.',
         ];
@@ -45,7 +45,7 @@ function e3_verdict(float $score): array
     if ($score >= 60) {
         return [
             'label' => 'PASSED / APPROVED (Major Revision)',
-            'range' => '60-below 80',
+            'range' => '60 to less than 80',
             'description' => 'Significant correction to objectives, testing, data analysis, or major prototype fixes before documents are routed.',
             'action' => 'Certified on CEIT-UR-E5.',
         ];
@@ -53,7 +53,7 @@ function e3_verdict(float $score): array
     if ($score >= 50) {
         return [
             'label' => 'REDEFENSE',
-            'range' => '50-below 60',
+            'range' => '50 to less than 60',
             'description' => 'Renewed oral or technical assessment required.',
             'action' => 'Correct verified project or evidence defects, obtain a fresh CEIT-UR-E2, and repeat the hearing.',
         ];

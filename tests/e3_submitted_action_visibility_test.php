@@ -13,7 +13,20 @@ $render=static function($existing)use($template,$projectId,$finalSubmission,$sub
     ob_start();try{eval('?>'.$template);return (string)ob_get_contents();}finally{ob_end_clean();}
 };
 $html=$render(['status'=>'submitted']);
-foreach(['Download E3 Score Sheet (PDF)','Print E3 Score Sheet','View Previously Submitted E3'] as $label)if(!str_contains($html,$label))throw new RuntimeException('Submitted action missing: '.$label);
+foreach(['Download Score Sheet (PDF)','Print Score Sheet','View Previously Submitted Score Sheet'] as $label)if(!str_contains($html,$label))throw new RuntimeException('Submitted action missing: '.$label);
 if(substr_count($html,'project_id=123&amp;final_submission_id=456')!==3||substr_count($html,'download=1')!==1)throw new RuntimeException('PDF actions do not use the selected project and submission.');
 foreach([null,['status'=>'draft']] as $evaluation)if(str_contains($render($evaluation),'download_e3_score_sheet.php'))throw new RuntimeException('Unsubmitted evaluation exposes a score sheet action.');
+$statusStart=strpos($source,"<?php if(\$panelCompletion['assigned_count']>0):?>");
+$statusEnd=$statusStart===false?false:strpos($source,'<section class="e3-panel-compact"',$statusStart);
+if($statusStart===false||$statusEnd===false)throw new RuntimeException('Panel completion status block is missing.');
+$statusTemplate=substr($source,$statusStart,$statusEnd-$statusStart);
+$renderStatus=static function(array $panelCompletion)use($statusTemplate):string{
+    ob_start();try{eval('?>'.$statusTemplate);return (string)ob_get_contents();}finally{ob_end_clean();}
+};
+$partialStatus=$renderStatus(['assigned_count'=>2,'submitted_count'=>1,'ready'=>false]);
+if(!str_contains($partialStatus,'1 of 2 assigned evaluators')||str_contains($partialStatus,'Panel Evaluation Complete'))throw new RuntimeException('Incomplete evaluator submissions were reported as complete.');
+$completeStatus=$renderStatus(['assigned_count'=>2,'submitted_count'=>2,'ready'=>true]);
+if(!str_contains($completeStatus,'Panel Evaluation Complete'))throw new RuntimeException('Complete assigned panel submissions were not reported.');
+if($renderStatus(['assigned_count'=>0,'submitted_count'=>0,'ready'=>false])!=='')throw new RuntimeException('An empty panel was reported as complete or in progress.');
+if(!str_contains($source,'e3-score-sheet-preview')||!str_contains($source,'title="Completed CEIT-UR-E3 evaluation score sheet"'))throw new RuntimeException('Submitted evaluation preview is missing.');
 echo "e3_submitted_action_visibility: ok\n";

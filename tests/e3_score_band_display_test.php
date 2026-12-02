@@ -1,0 +1,34 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/../php/e3.php';
+
+$cases = [
+    [49.99, 'FAILED', 'Below 50'],
+    [50, 'REDEFENSE', '50 to less than 60'],
+    [59.99, 'REDEFENSE', '50 to less than 60'],
+    [60, 'PASSED / APPROVED (Major Revision)', '60 to less than 80'],
+    [79.99, 'PASSED / APPROVED (Major Revision)', '60 to less than 80'],
+    [80, 'PASSED / APPROVED (Minor Revision)', '80 to less than 95'],
+    [94.99, 'PASSED / APPROVED (Minor Revision)', '80 to less than 95'],
+    [95, 'PASSED / APPROVED (No Revision)', '95-100'],
+];
+foreach ($cases as [$score, $label, $range]) {
+    $verdict = e3_verdict((float)$score);
+    if ($verdict['label'] !== $label || $verdict['range'] !== $range) {
+        throw new RuntimeException('Unexpected CEIT-UR-E3 score band for '.$score.'.');
+    }
+}
+
+$page = (string)file_get_contents(__DIR__ . '/../evaluator/evaluate_e3.php');
+foreach ([
+    'Panel CEIT-UR-E3 score band',
+    'Mamdani recommendation',
+    'IT Chairperson official verdict',
+    'CEIT-UR-E3 Score-Band Verdict',
+    "e3_verdict((float)\$panelResult['calculated_score'])",
+] as $expected) {
+    if (!str_contains($page, $expected)) {
+        throw new RuntimeException('Final Hearing result is missing '.$expected.'.');
+    }
+}
+echo "e3_score_band_display: ok\n";

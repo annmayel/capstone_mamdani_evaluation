@@ -39,6 +39,12 @@
 .e3-workspace .e3-panel-compact dt, .e3-workspace .e3-project-compact dt { color: #516c6c; font-size: 10px; font-weight: 700; }
 .e3-workspace .e3-panel-compact dd, .e3-workspace .e3-project-compact dd { margin: 2px 0 0; color: #203f40; font-size: 11px; overflow-wrap: anywhere; }
 .e3-workspace .e3-project-compact .proposal-project-meta { margin: 7px 0 0; }
+.e3-workspace .e3-score-sheet-preview { grid-template-columns: minmax(0, 1fr); }
+.e3-workspace .e3-score-sheet-frame { grid-column: 1 / -1; padding: 12px; }
+.e3-workspace .e3-score-sheet-frame iframe {
+  display: block; width: 100%; height: min(78vh, 900px); min-height: 480px;
+  border: 1px solid #dbe7e2; border-radius: 8px; background: #fff;
+}
 .e3-workspace .e3-verdict-state.is-passed { background: #e8f5ee; border-color: #83bea0; color: #126037; }
 .e3-workspace .e3-verdict-state.is-failed { background: #fff0ef; border-color: #e6a4a0; color: #a52b27; }
 .e3-workspace .e3-verdict-state.is-pending { background: #fff7e6; border-color: #e8cc89; color: #8a5700; }
@@ -61,6 +67,10 @@
   .e3-workspace .proposal-criterion-comment { grid-column: 1 / -1; }
   .e3-workspace .proposal-mobile-label { display: inline; }
   .e3-workspace .proposal-criterion-comment { display: grid; gap: 5px; min-width: 0; }
+}
+@media (max-width: 620px) {
+  .e3-workspace .e3-score-sheet-frame { padding: 8px; }
+  .e3-workspace .e3-score-sheet-frame iframe { height: 72vh; min-height: 420px; }
 }
 .e3-workspace .proposal-form-actions .e3-btn:focus-visible,
 .e3-workspace summary:focus-visible { outline: 3px solid #087a43; outline-offset: 2px; }
