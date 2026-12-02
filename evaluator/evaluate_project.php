@@ -179,7 +179,7 @@ $email = trim((string) ($_SESSION['user']['email'] ?? ''));
   <link rel="stylesheet" href="evaluator-content.css?v=20261202">
   <link rel="stylesheet" href="evaluator-typography.css?v=20261202">
   <link rel="stylesheet" href="evaluate_selection.css?v=20261124">
-  <link rel="stylesheet" href="evaluator-proposal.css?v=20261202">
+  <link rel="stylesheet" href="evaluator-proposal.css?v=20261203-score-validation">
 </head>
 <body class="evaluator-content-page">
 <div class="dashboard-layout evaluator-layout">
@@ -220,7 +220,7 @@ $email = trim((string) ($_SESSION['user']['email'] ?? ''));
             <div class="proposal-criterion-row">
               <div class="proposal-criterion-name"><strong><?=esc($code)?> · <?=esc($criterion['label'])?></strong></div>
               <p class="proposal-criterion-description"><?=esc($criterion['description'])?></p>
-              <label class="proposal-score-input"><span class="proposal-mobile-label">Score</span><input type="number" name="<?=esc($criterion['key'])?>" min="0" max="<?=esc($criterion['maximum'])?>" step="0.01" value="<?=esc($formValues[$criterion['key']])?>" <?=($isLocked ? 'disabled' : '')?> <?=(!$isLocked ? 'required' : '')?> aria-label="<?=esc($criterion['label'])?> score"></label>
+              <label class="proposal-score-input"><span class="proposal-mobile-label">Score</span><input type="number" name="<?=esc($criterion['key'])?>" min="0" max="<?=esc($criterion['maximum'])?>" step="0.01" value="<?=esc($formValues[$criterion['key']])?>" <?=($isLocked ? 'disabled' : '')?> <?=(!$isLocked ? 'required' : '')?> aria-label="<?=esc($criterion['label'])?> score" aria-describedby="score-error-<?=esc($criterion['key'])?>"><span class="proposal-score-error" id="score-error-<?=esc($criterion['key'])?>" aria-live="polite"></span></label>
               <span class="proposal-maximum"><span class="proposal-mobile-label">Max</span>/ <?=esc($criterion['maximum'])?></span>
               <label class="proposal-criterion-comment"><span class="proposal-mobile-label">Comments / Suggestions</span><textarea name="<?=esc($criterion['comment_key'])?>" rows="2" maxlength="2000" placeholder="Add criterion feedback..." <?=($isLocked ? 'disabled' : '')?>><?=esc($commentValues[$criterion['comment_key']])?></textarea></label>
             </div>
@@ -280,6 +280,44 @@ $email = trim((string) ($_SESSION['user']['email'] ?? ''));
   const comment = document.getElementById('proposal-comments');
   const commentCount = document.getElementById('proposal-comment-count');
   const verdictBands = <?=$verdictBandsJson ?: '[]'?>;
+  // Keep draft scores optional, as on the server; final submission requires all scores.
+  // Native constraint popups are replaced only when this script is available.
+  form.noValidate = true;
+  const scoreError = (input, requireComplete) => {
+    const raw = input.value.trim();
+    if (input.validity.badInput) return 'Enter a valid score.';
+    if (raw === '') return requireComplete ? 'Score is required to submit.' : '';
+    const value = Number(raw);
+    if (!Number.isFinite(value)) return 'Enter a valid score.';
+    if (value < 0) return 'Score must be at least 0.';
+    if (value > Number(input.max)) return 'Score must not exceed ' + input.max + '.';
+    if (!/^\d+(?:\.\d{1,2})?$/.test(raw)) return 'Enter a non-negative number with up to two decimal places.';
+    return '';
+  };
+  const showScoreError = (input, requireComplete) => {
+    const message = scoreError(input, requireComplete);
+    document.getElementById(input.getAttribute('aria-describedby')).textContent = message;
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+    return !message;
+  };
+  inputs.forEach(input => {
+    if (!input.disabled) {
+      input.addEventListener('input', () => showScoreError(input, true));
+      input.addEventListener('change', () => showScoreError(input, true));
+    }
+  });
+  form.addEventListener('submit', event => {
+    const requireComplete = !event.submitter || event.submitter.value !== 'draft';
+    const invalid = inputs.filter(input => !input.disabled && !showScoreError(input, requireComplete));
+    if (invalid.length) {
+      event.preventDefault();
+      const group = invalid[0].closest('details');
+      if (group) group.open = true;
+      invalid[0].focus();
+    }
+  });
+
   const verdictFor = score => {
     const roundedScore = Math.floor(Number(score.toFixed(2)) + 0.5);
     const band = verdictBands.find(item => roundedScore >= item.minimum && roundedScore <= item.maximum);
