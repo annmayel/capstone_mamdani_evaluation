@@ -138,7 +138,7 @@ $displayEmail = $evaluatorEmail ?: 'No email available';
         <div class="evaluator-topbar-end"><div class="account-avatar" aria-hidden="true"><?=esc(strtoupper(substr($displayName ?: 'E', 0, 1)))?></div><span><?=esc($displayName)?></span></div>
       </div>
       <header class="main-header">
-        <div class="main-header-text"><span class="page-eyebrow">Proposal Stage</span><h1>Evaluation <span>Workspace</span></h1><p>Review each assigned proposal manuscript and proposed project in one official CEIT-T07A evaluation.</p></div>
+        <div class="main-header-text"><span class="page-eyebrow">Proposal &amp; Final Hearing</span><h1>Evaluation <span>Workspace</span></h1><p>Review assigned capstone projects and complete their Proposal and Final Hearing evaluations in their respective stages.</p></div>
         <div class="assigned-count"><span class="workspace-count-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></span><span><strong><?=count($projects)?></strong><span>assigned <?=count($projects) === 1 ? 'submission' : 'submissions'?></span></span></div>
       </header>
       <?php if (($_GET['evaluation_error'] ?? '') === 'proposal_not_submitted'): ?><div class="e3-alert error" role="alert">A valid proposal PDF for this assigned project is not available yet.</div><?php endif; ?>
