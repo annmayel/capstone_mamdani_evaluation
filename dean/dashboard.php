@@ -103,7 +103,7 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
 ?>
 <!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Capstone Evaluation System - IT Chairperson Portal</title>
-<link rel="stylesheet" href="../assets/style.css?v=20261202-csucc"><link rel="icon" type="image/png" href="../favicon.png?v=20261016"></head>
+<link rel="stylesheet" href="../assets/style.css?v=20261202-csucc"><link rel="stylesheet" href="dashboard-overview.css?v=20261202-1"><link rel="icon" type="image/png" href="../favicon.png?v=20261016"></head>
 <body class="dean-dashboard">
   <div class="dashboard-layout dean-dashboard-layout">
     <div class="sidebar">
@@ -150,7 +150,7 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
     </div>
     <div class="main-content">
       <header class="dean-topbar">
-        <div class="dean-topbar-title"><strong id="dean-page-title">IT Chairperson Dashboard</strong><small>Capstone Evaluation System</small></div>
+        <div class="dean-topbar-title"><strong id="dean-page-title">IT Chairperson Dashboard</strong><small>Capstone Evaluation System – Chairperson Portal</small></div>
         <div class="dean-topbar-actions">
           <button class="dean-notification-button" type="button" aria-label="View notifications" onclick="return showSection('notifications')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><?php if ($unreadNotifications): ?><span><?=esc($unreadNotifications)?></span><?php endif; ?></button>
           <details class="dean-account-menu"><summary><span class="dean-account-avatar"><?=esc(strtoupper(substr((string) ($deanProfile['full_name'] ?? 'D'), 0, 1)))?></span><span><strong><?=esc($deanProfile['full_name'] ?: 'Dean')?></strong><small>Dean</small></span><i aria-hidden="true"></i></summary><div class="dean-account-links"><a href="#profile" onclick="return showSection('profile')">My profile</a><a href="../logout.php">Sign out</a></div></details>
@@ -170,28 +170,32 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
         </div>
         <div class="stat-grid">
           <div class="stat-card-v2">
+            <span class="overview-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg></span>
             <div class="card-title">Total Projects</div>
             <div class="card-value"><?=esc($totalProjects)?></div>
             <div class="stat-caption">Registered capstone projects</div>
           </div>
           <div class="stat-card-v2">
+            <span class="overview-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 3.2a4 4 0 0 1 0 7.6M20 21v-2a4 4 0 0 0-3-3.9"/><circle cx="10" cy="7" r="4"/></svg></span>
             <div class="card-title">Evaluators</div>
             <div class="card-value"><?=esc($totalEvaluators)?></div>
             <div class="stat-caption">Eligible evaluation accounts</div>
           </div>
           <div class="stat-card-v2">
+            <span class="overview-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 17v-5M12 17V5M18 17V9"/></svg></span>
             <div class="card-title">Average Project Score</div>
             <div class="card-value"><?=esc($avgProject)?> <small>/ 100</small></div>
             <div class="stat-caption">Panel average across scored projects</div>
           </div>
           <div class="stat-card-v2">
+            <span class="overview-stat-icon is-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></span>
             <div class="card-title">Average Paper Score</div>
             <div class="card-value"><?=esc($avgPaper)?> <small>/ 100</small></div>
             <div class="stat-caption">Panel average across scored papers</div>
           </div>
         </div>
         <div class="dean-overview-grid">
-          <section class="dean-panel dean-score-panel"><div class="dean-panel-heading"><div><h2>Evaluation Overview</h2><p>Panel-average scores by registered project</p></div><a href="#analytics" onclick="return showSection('analytics')">View analytics</a></div><div class="dean-overview-summary"><div><span>Projects with scores</span><strong><?=esc($projectsWithScores)?></strong></div><div><span>Not yet scored</span><strong><?=esc($totalProjects - $projectsWithScores)?></strong></div><div><span>Rated projects</span><strong><?=esc(array_sum($ratingCounts))?></strong></div></div><div class="dean-main-chart"><canvas id="scoreComparisonChart"></canvas></div></section>
+          <section class="dean-panel dean-score-panel"><div class="dean-panel-heading"><div><h2>Evaluation Overview</h2><p>Panel-average scores by registered project</p></div><a href="#analytics" onclick="return showSection('analytics')">View analytics</a></div><div class="dean-overview-summary"><div><span>Projects with scores</span><strong><?=esc($projectsWithScores)?></strong></div><div><span>Not yet scored</span><strong><?=esc($totalProjects - $projectsWithScores)?></strong></div><div><span>Rated projects</span><strong><?=esc(array_sum($ratingCounts))?></strong></div></div><div class="dean-chart-scroll" role="region" aria-label="Evaluation overview chart; scroll horizontally on narrow screens" tabindex="0"><div class="dean-main-chart"><canvas id="scoreComparisonChart"></canvas></div></div></section>
           <section class="dean-panel dean-activity-panel"><div class="dean-panel-heading"><div><h2>Recent Activity</h2><p>Latest project and evaluation updates</p></div><a href="#notifications" onclick="return showSection('notifications')">View all</a></div><?php if (!$recentActivity): ?><div class="dean-empty-state">No project or evaluation activity yet.</div><?php else: ?><ol class="dean-activity-list"><?php foreach ($recentActivity as $activity): ?><li><span class="activity-indicator <?=str_contains($activity['activity_type'], 'Paper') ? 'paper' : (str_contains($activity['activity_type'], 'Project') && str_contains($activity['detail'], 'submitted') ? 'evaluation' : 'project')?>"></span><div><strong><?=esc($activity['activity_type'])?></strong><p><?=esc($activity['detail'])?> · <?=esc($activity['title'])?></p><time><?=esc($activity['created_at'] ? date('M j, Y g:i A', strtotime($activity['created_at'])) : 'Registration date unavailable')?></time></div></li><?php endforeach; ?></ol><?php endif; ?></section>
           <section class="dean-panel dean-rating-panel"><div class="dean-panel-heading"><div><h2>Final Rating Distribution</h2><p>Official CEIT-T07B verdicts</p></div></div><div class="dean-rating-chart"><canvas id="donutChart"></canvas></div><ul class="dean-rating-legend" id="rating-legend"></ul></section>
         </div>
