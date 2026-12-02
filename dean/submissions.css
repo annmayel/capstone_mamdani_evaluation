@@ -1,0 +1,38 @@
+/* Scoped to the embedded Chairperson submissions module. */
+body.dean-submissions-page { background: #f5f9f6; color: #17372a; padding: 22px 24px 32px; }
+.dean-submissions-page .submissions-shell { width: 100%; min-width: 0; }
+.dean-submissions-page .submissions-card { min-width: 0; overflow: hidden; background: #fff; border: 1px solid #dcebe1; border-radius: 15px; box-shadow: 0 8px 24px rgba(0, 58, 32, .07); }
+.submissions-header { display: flex; align-items: center; gap: 16px; padding: 20px 22px; border-bottom: 1px solid #e5eee8; background: linear-gradient(110deg, #fff 0%, #fff 76%, #eff9ed 76%, #d8efdc 88%, #e4ed9e 100%); }
+.submissions-header-icon { display: grid; flex: 0 0 52px; width: 52px; height: 52px; place-items: center; border-radius: 15px; background: #def4e3; color: #08723f; }
+.submissions-header-icon svg { width: 27px; height: 27px; }
+.submissions-header h1 { margin: 0; color: #073e2d; font-size: 23px; line-height: 1.25; }
+.submissions-header p { margin: 5px 0 0; color: #51685c; font-size: 13px; }
+.submissions-content { padding: 18px; min-width: 0; }
+.submissions-toolbar { display: grid; grid-template-columns: minmax(200px, 2fr) repeat(3, minmax(125px, 1fr)) auto; gap: 10px; align-items: end; }
+.submissions-toolbar label { display: grid; min-width: 0; gap: 5px; color: #29483a; font-size: 11px; font-weight: 600; }
+.submissions-toolbar input, .submissions-toolbar select { box-sizing: border-box; min-width: 0; width: 100%; height: 39px; padding: 0 10px; border: 1px solid #cbdcd0; border-radius: 7px; background: #fff; color: #17372a; font-size: 12px; }
+.submissions-reset, .submissions-footer button { min-height: 39px; padding: 0 13px; border: 1px solid #94c3a6; border-radius: 7px; background: #fff; color: #075c38; font-weight: 600; cursor: pointer; }
+.submissions-reset:hover, .submissions-footer button:hover:not(:disabled) { background: #eef8f0; }
+.submissions-toolbar :focus-visible, .submission-actions :focus-visible, .submissions-footer :focus-visible, .submissions-table-scroll:focus-visible { outline: 3px solid #b9df73; outline-offset: 2px; }
+.submissions-scope { margin: 11px 0 15px; padding: 9px 11px; background: #f1f8ed; border-radius: 7px; color: #426250; font-size: 11px; line-height: 1.45; }
+.submissions-table-scroll { width: 100%; max-width: 100%; overflow-x: auto; border: 1px solid #e0ebe4; border-radius: 10px; -webkit-overflow-scrolling: touch; }
+.dean-submissions-page .submissions-table { width: 100%; min-width: 1050px; border-collapse: collapse; table-layout: fixed; }
+.submissions-table th { padding: 12px; text-align: left; background: #e0f2e6; color: #173b2a; font-size: 11px; text-transform: uppercase; letter-spacing: .025em; }
+.submissions-table th:nth-child(1) { width: 24%; }.submissions-table th:nth-child(2) { width: 20%; }.submissions-table th:nth-child(3) { width: 12%; }.submissions-table th:nth-child(4) { width: 12%; }.submissions-table th:nth-child(5) { width: 13%; }.submissions-table th:nth-child(6) { width: 19%; }
+.submissions-table td { padding: 14px 12px; vertical-align: top; border-top: 1px solid #e6eeea; color: #223d31; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.submissions-table td strong { color: #122e25; }.submissions-table td small { display: block; color: #5c7467; margin-top: 3px; font-size: 11px; }
+.submission-resources { display: grid; gap: 12px; }.submission-resource + .submission-resource { padding-top: 10px; border-top: 1px solid #e7efea; }
+.submission-latest { color: #52685b; font-size: 10px; font-weight: 700; }
+.resource-preview { display: inline-block; margin-top: 6px; padding: 4px 8px; border: 1px solid #afc9b8; border-radius: 6px; background: #fff; color: #075c38; font-size: 11px; font-weight: 600; cursor: pointer; }
+.resource-preview:hover { background: #eef8f0; }
+.resource-preview:focus-visible { outline: 3px solid #b9df73; outline-offset: 2px; }
+.submission-stage, .submission-status { display: inline-block; padding: 4px 9px; border-radius: 7px; background: #e2f4e6; color: #086239; font-size: 11px; font-weight: 700; }
+.submission-stage.is-final { background: #e9f1e1; color: #436c19; }.submission-status { background: #edf2ef; color: #52685b; }.submission-status.is-complete { background: #d9f4dd; color: #076939; }.submission-status.is-progress { background: #fff0c7; color: #795400; }
+.submission-file { display: flex; min-width: 0; gap: 8px; margin-top: 7px; }.submission-file svg { flex: 0 0 20px; width: 20px; height: 20px; color: #087a49; }.submission-file > div { min-width: 0; }.submission-filename { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.submission-links { display: grid; gap: 4px; margin-top: 8px; }.submission-links a, .submission-resource a { color: #087345; font-weight: 600; text-decoration: none; }.submission-links a:hover, .submission-resource a:hover { text-decoration: underline; }
+.dean-submissions-page .submission-actions { display: grid; gap: 6px; }.dean-submissions-page .submission-actions .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 6px 8px; border: 1px solid #afc9b8; border-radius: 6px; background: #fff; color: #075c38; font-size: 11px; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; white-space: normal; cursor: pointer; }.dean-submissions-page .submission-actions .btn.primary { border-color: #087849; background: #087849; color: #fff; }.dean-submissions-page .submission-actions .btn:hover { filter: brightness(.95); }
+.submission-actions .btn svg { flex: 0 0 14px; width: 14px; height: 14px; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.submissions-empty { padding: 24px; text-align: center; color: #5c7467; font-size: 13px; }.submissions-empty[hidden] { display: none; }
+.submissions-footer { display: flex; align-items: center; gap: 14px; padding-top: 14px; color: #4d665a; font-size: 12px; }.submissions-footer nav { display: flex; align-items: center; gap: 8px; margin-left: auto; }.submissions-footer nav[hidden] { display: none; }.submissions-footer button:disabled { opacity: .5; cursor: default; }.submissions-footer label { display: flex; align-items: center; gap: 8px; margin-left: auto; }.submissions-footer select { height: 36px; border: 1px solid #cbdcd0; border-radius: 6px; background: white; padding: 0 8px; }
+@media (max-width: 900px) { .submissions-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }.submissions-search { grid-column: 1 / -1; }.submissions-reset { align-self: end; } }
+@media (max-width: 600px) { body.dean-submissions-page { padding: 15px 12px 25px; }.submissions-header { padding: 16px; gap: 12px; }.submissions-header-icon { flex-basis: 44px; width: 44px; height: 44px; }.submissions-header h1 { font-size: 19px; }.submissions-content { padding: 13px; }.submissions-toolbar { gap: 9px; }.submissions-footer { flex-wrap: wrap; }.submissions-footer nav { margin-left: 0; }.submissions-footer label { margin-left: auto; } }
