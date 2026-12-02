@@ -128,11 +128,6 @@ $verdictState=$verdict===null?'pending':(str_starts_with($verdict['label'],'Pass
  <article class="proposal-package-item"><span class="proposal-package-icon">PDF</span><div><h3>Submitted Final Paper PDF</h3><p><?=esc($finalSubmission['original_filename'])?><?php if(isset($finalSubmission['file_size'])):?> · <?=number_format((int)$finalSubmission['file_size'])?> bytes<?php endif;?></p><a class="btn ghost" href="view_submission.php?id=<?=esc($finalSubmission['id'])?>&amp;stage=final" target="_blank" rel="noopener">View PDF</a></div></article>
  <article class="proposal-package-item"><span class="proposal-package-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l2-2"/></svg></span><div><h3>Project Resources</h3><div class="proposal-resource-links"><?php $hasResources=false;foreach(['google_drive_url'=>'Google Drive','github_url'=>'GitHub','other_project_url'=>'Other project resource'] as $field=>$label):if(!empty($project[$field])):$hasResources=true;?><a href="<?=esc($project[$field])?>" target="_blank" rel="noopener noreferrer"><?=esc($label)?>: <?=esc($project[$field])?></a><?php endif;endforeach;if(!$hasResources):?><span class="proposal-no-resource">No project links were supplied.</span><?php endif;?></div></div></article>
 </section>
-<?php if($submittedViewRequested):?>
-<section class="proposal-submission-package e3-score-sheet-preview" aria-label="Completed CEIT-UR-E3 evaluation">
- <div class="e3-score-sheet-frame"><iframe src="download_e3_score_sheet.php?project_id=<?=esc($projectId)?>&amp;final_submission_id=<?=esc($finalSubmission['id'])?>" title="Completed CEIT-UR-E3 evaluation score sheet" loading="lazy"></iframe></div>
-</section>
-<?php endif;?>
 <form method="post" class="rubric-form proposal-scoring-form"><input type="hidden" name="csrf" value="<?=esc(csrf_token())?>"><input type="hidden" name="flow" value="summary">
  <div class="proposal-scoring-grid">
   <section class="proposal-rubric-card" aria-labelledby="e3-rubric-title">

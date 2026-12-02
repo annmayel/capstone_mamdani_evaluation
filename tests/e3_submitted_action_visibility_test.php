@@ -39,6 +39,6 @@ if(!str_contains($partialStatus,'1 of 2 assigned evaluators')||str_contains($par
 $completeStatus=$renderStatus(['assigned_count'=>2,'submitted_count'=>2,'ready'=>true]);
 if(!str_contains($completeStatus,'Panel Evaluation Complete'))throw new RuntimeException('Complete assigned panel submissions were not reported.');
 if($renderStatus(['assigned_count'=>0,'submitted_count'=>0,'ready'=>false])!=='')throw new RuntimeException('An empty panel was reported as complete or in progress.');
-if(!str_contains($source,'e3-score-sheet-preview')||!str_contains($source,'title="Completed CEIT-UR-E3 evaluation score sheet"'))throw new RuntimeException('Submitted evaluation preview is missing.');
-if(str_contains($source,'<span>Completed CEIT-UR-E3 Evaluation</span>'))throw new RuntimeException('Redundant score-sheet preview banner must not be displayed.');
+if(str_contains($source,'e3-score-sheet-preview')||str_contains($source,'e3-score-sheet-frame')||str_contains($source,'<iframe'))throw new RuntimeException('Submitted evaluation must not embed a score sheet viewer.');
+if(!str_contains($source,'Submitted Final Paper PDF')||!str_contains($source,'view_submission.php?id='))throw new RuntimeException('Final paper resource must remain available.');
 echo "e3_submitted_action_visibility: ok\n";
