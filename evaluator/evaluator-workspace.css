@@ -1,0 +1,157 @@
+/* Evaluation Workspace only. Shared navigation and other evaluator pages remain unchanged. */
+.evaluator-content-page .evaluation-workspace {
+  --workspace-green: #075f38;
+  --workspace-dark: #112d26;
+  --workspace-muted: #586b65;
+  --workspace-border: #e1ebe5;
+}
+.evaluator-content-page .evaluation-workspace .main-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin: 8px 0 24px;
+  padding: 24px 26px;
+  border: 1px solid #e5eee6;
+  border-radius: 18px;
+  background: #f5faf4;
+}
+.evaluation-workspace .main-header-text { min-width: 0; max-width: 720px; }
+.evaluator-content-page .evaluation-workspace .page-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 10px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: #fff2a7;
+  color: #344b28;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .025em;
+  text-transform: none;
+}
+.evaluator-layout .evaluation-workspace .main-header-text h1 {
+  margin: 0 0 8px;
+  color: #102b24;
+  font-size: clamp(27px, 3vw, 36px);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+.evaluation-workspace .main-header-text h1 span { color: var(--workspace-green); }
+.evaluator-layout .evaluation-workspace .main-header-text p {
+  max-width: 620px;
+  color: var(--workspace-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.evaluator-content-page .evaluation-workspace .assigned-count {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 0 0 auto;
+  min-width: 210px;
+  padding: 16px 20px;
+  border: 1px solid #e3ebdd;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(24, 65, 43, .06);
+  color: #344e43;
+}
+.evaluation-workspace .workspace-count-icon,
+.evaluation-workspace .workspace-heading-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #fff2a7;
+  color: #075f38;
+}
+.evaluation-workspace .workspace-count-icon svg,
+.evaluation-workspace .workspace-heading-icon svg { width: 23px; height: 23px; }
+.evaluation-workspace .assigned-count > span:last-child { display: grid; gap: 2px; line-height: 1.25; }
+.evaluator-content-page .evaluation-workspace .assigned-count strong { margin: 0; color: var(--workspace-green); font-size: 26px; line-height: 1; }
+.evaluation-workspace .assigned-count > span:last-child > span { font-size: 12px; font-weight: 600; }
+.evaluator-content-page .evaluation-workspace .work-panel {
+  padding: 22px;
+  border: 1px solid var(--workspace-border);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(24, 58, 43, .07);
+}
+.evaluator-content-page .evaluation-workspace .work-panel-head { display: flex; align-items: center; justify-content: flex-start; gap: 13px; padding: 0 0 20px; }
+.evaluator-layout .evaluation-workspace .work-panel-head h2 { color: #102b24; font-size: 20px; line-height: 1.25; letter-spacing: -.02em; }
+.evaluator-layout .evaluation-workspace .work-panel-head p { margin: 5px 0 0; color: var(--workspace-muted); font-size: 13px; line-height: 1.45; }
+.evaluator-content-page .evaluation-workspace .filters {
+  display: grid;
+  grid-template-columns: minmax(190px, 1.5fr) repeat(4, minmax(130px, 1fr));
+  gap: 16px;
+  align-items: end;
+  margin: 0 0 22px;
+  padding: 18px;
+  border: 0;
+  border-radius: 13px;
+  background: #f1f7f3;
+}
+.evaluator-content-page .evaluation-workspace .filter-field { gap: 7px; }
+.evaluator-layout .evaluation-workspace .filter-field label { color: #27453a; font-size: 12px; font-weight: 700; }
+.evaluator-layout .evaluation-workspace .filter-field input,
+.evaluator-layout .evaluation-workspace .filter-field select {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #dce8e0;
+  border-radius: 9px;
+  background-color: #fff;
+  color: #17362a;
+  font-size: 13px;
+  box-shadow: 0 2px 5px rgba(32, 73, 49, .04);
+}
+.evaluator-content-page .evaluation-workspace .filter-reset {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid #08763e;
+  border-radius: 9px;
+  background: #fff;
+  color: #086936;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.evaluation-workspace .filter-reset:hover { background: #e5f4e9; }
+.evaluation-workspace :is(input, select, button, a):focus-visible { outline: 3px solid #e7b800; outline-offset: 2px; }
+.evaluator-content-page .evaluation-workspace .table-scroll { overflow-x: auto; border: 1px solid #e4eee8; border-radius: 12px; }
+.evaluator-content-page .evaluation-workspace .data-table { min-width: 900px; border-collapse: separate; border-spacing: 0; }
+.evaluator-content-page .evaluation-workspace .data-table thead { background: #075a36; }
+.evaluator-layout .evaluation-workspace .data-table th { padding: 15px 14px; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .025em; text-transform: uppercase; white-space: nowrap; }
+.evaluator-layout .evaluation-workspace .data-table td { padding: 17px 14px; border-bottom: 1px solid #eaf0ec; color: #253f34; font-size: 13px; line-height: 1.45; vertical-align: middle; }
+.evaluator-content-page .evaluation-workspace .data-table tbody tr:hover:not(.no-results-row) { background: #f8fbf9; }
+.evaluator-content-page .evaluation-workspace .data-table .title-cell { min-width: 190px; color: #183c2d; font-weight: 700; }
+.evaluator-layout .evaluation-workspace .status-pill { display: inline-flex; padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.evaluation-workspace .status-pill.status-completed { background: #dff2d7; color: #14662e; }
+.evaluation-workspace .status-pill.status-assigned { background: #fff3d9; color: #79520f; }
+.evaluation-workspace td:nth-child(6) .status-pill.status-muted { background: #e2efff; color: #155aa0; }
+.evaluation-workspace .muted-cell { display: inline-block; margin-top: 5px; color: #62746d; font-size: 11px; }
+.evaluator-layout .evaluation-workspace .action-link { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 8px 12px; border-radius: 8px; background: #075f38; color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.evaluator-layout .evaluation-workspace .action-link:hover { background: #044c2c; }
+.evaluator-content-page .evaluation-workspace .table-footer { padding: 16px 2px 0; color: var(--workspace-muted); }
+@media (max-width: 1100px) {
+  .evaluator-content-page .evaluation-workspace .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .evaluator-content-page .evaluation-workspace .main-header { align-items: flex-start; flex-direction: column; gap: 16px; padding: 20px; }
+  .evaluator-content-page .evaluation-workspace .assigned-count { align-self: stretch; min-width: 0; }
+  .evaluator-content-page .evaluation-workspace .work-panel { padding: 16px; }
+  .evaluator-content-page .evaluation-workspace .work-panel-head { align-items: flex-start; }
+  .evaluator-content-page .evaluation-workspace .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; padding: 15px; }
+}
+@media (max-width: 430px) {
+  .evaluator-content-page .evaluation-workspace .filters { grid-template-columns: minmax(0, 1fr); }
+  .evaluator-layout .evaluation-workspace .work-panel-head h2 { font-size: 18px; }
+  .evaluation-workspace .workspace-heading-icon { width: 36px; height: 36px; }
+}

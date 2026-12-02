@@ -123,13 +123,14 @@ $displayEmail = $evaluatorEmail ?: 'No email available';
   <link rel="stylesheet" href="../assets/style.css?v=20261202-csucc">
   <link rel="stylesheet" href="evaluator-content.css?v=20261202">
   <link rel="stylesheet" href="evaluator-typography.css?v=20261202">
+  <link rel="stylesheet" href="evaluator-workspace.css?v=20261202-1">
   <link rel="icon" type="image/png" href="../favicon.png?v=20261016">
 </head>
 <body class="evaluator-content-page">
   <div class="dashboard-layout evaluator-layout">
     <?php $sidebarActive = 'projects'; $sidebarName = $displayName; $sidebarEmail = $displayEmail; require __DIR__ . '/sidebar.php'; ?>
     <button class="sidebar-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>
-    <main class="main-content">
+    <main class="main-content evaluation-workspace">
       <div class="evaluator-topbar">
         <button class="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="evaluator-sidebar" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -137,12 +138,12 @@ $displayEmail = $evaluatorEmail ?: 'No email available';
         <div class="evaluator-topbar-end"><div class="account-avatar" aria-hidden="true"><?=esc(strtoupper(substr($displayName ?: 'E', 0, 1)))?></div><span><?=esc($displayName)?></span></div>
       </div>
       <header class="main-header">
-        <div class="main-header-text"><span class="page-eyebrow">Proposal stage</span><h1>Evaluation Workspace</h1><p>Review each assigned proposal manuscript and proposed project in one official CEIT-T07A evaluation.</p></div>
-        <div class="assigned-count"><strong><?=count($projects)?></strong> assigned <?=count($projects) === 1 ? 'submission' : 'submissions'?></div>
+        <div class="main-header-text"><span class="page-eyebrow">Proposal Stage</span><h1>Evaluation <span>Workspace</span></h1><p>Review each assigned proposal manuscript and proposed project in one official CEIT-T07A evaluation.</p></div>
+        <div class="assigned-count"><span class="workspace-count-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></span><span><strong><?=count($projects)?></strong><span>assigned <?=count($projects) === 1 ? 'submission' : 'submissions'?></span></span></div>
       </header>
       <?php if (($_GET['evaluation_error'] ?? '') === 'proposal_not_submitted'): ?><div class="e3-alert error" role="alert">A valid proposal PDF for this assigned project is not available yet.</div><?php endif; ?>
       <section class="work-panel" aria-labelledby="project-list-title">
-        <div class="work-panel-head"><div><h2 id="project-list-title">Assigned Capstone Projects</h2><p>Proposal and Final Hearing stages remain separate in this workspace.</p></div></div>
+        <div class="work-panel-head"><span class="workspace-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg></span><div><h2 id="project-list-title">Assigned Capstone Projects</h2><p>Proposal and Final Hearing stages remain separate in this workspace.</p></div></div>
         <div class="filters" aria-label="Project filters">
           <div class="filter-field filter-search"><label for="project-search">Search projects</label><input id="project-search" type="search" placeholder="Title, group, or adviser" data-filter="search"></div>
           <div class="filter-field"><label for="project-status">Assignment status</label><select id="project-status" data-filter="status" data-populate="status"><option value="">All statuses</option></select></div>
