@@ -103,10 +103,10 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
 ?>
 <!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Capstone Evaluation System - IT Chairperson Portal</title>
-<link rel="stylesheet" href="../assets/style.css?v=20261202-csucc"><link rel="stylesheet" href="dashboard-overview.css?v=20261202-1"><link rel="icon" type="image/png" href="../favicon.png?v=20261016"></head>
+<link rel="stylesheet" href="../assets/style.css?v=20261202-csucc"><link rel="stylesheet" href="dashboard-overview.css?v=20261202-2"><link rel="icon" type="image/png" href="../favicon.png?v=20261016"></head>
 <body class="dean-dashboard">
   <div class="dashboard-layout dean-dashboard-layout">
-    <div class="sidebar">
+    <div class="sidebar" id="chairperson-sidebar" aria-label="Chairperson navigation">
       <div class="sidebar-header">
         <img class="logo-icon" src="../images_bgnd/CSUCC%20LOGO.png" alt="" aria-hidden="true">
         <div class="brand-copy">
@@ -148,8 +148,10 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
         </div>
       </div>
     </div>
+    <button class="chair-mobile-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>
     <div class="main-content">
       <header class="dean-topbar">
+        <button class="chair-mobile-toggle" type="button" aria-label="Open navigation" aria-controls="chairperson-sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         <div class="dean-topbar-title"><strong id="dean-page-title">IT Chairperson Dashboard</strong><small>Capstone Evaluation System – Chairperson Portal</small></div>
         <div class="dean-topbar-actions">
           <button class="dean-notification-button" type="button" aria-label="View notifications" onclick="return showSection('notifications')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><?php if ($unreadNotifications): ?><span><?=esc($unreadNotifications)?></span><?php endif; ?></button>
@@ -320,6 +322,27 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
     </div>
     <iframe id="submission-preview-frame" title="Capstone submission PDF"></iframe>
   </dialog>
+  <script>
+  // Keep the Chairperson navigation usable without occupying mobile content width.
+  const chairSidebar = document.getElementById('chairperson-sidebar');
+  const chairMenuToggle = document.querySelector('.chair-mobile-toggle');
+  const chairMenuBackdrop = document.querySelector('.chair-mobile-backdrop');
+  const chairMobileLayout = window.matchMedia('(max-width: 720px)');
+  function setChairMenu(open, restoreFocus = false) {
+    const isOpen = chairMobileLayout.matches && open;
+    document.body.classList.toggle('chair-nav-open', isOpen);
+    chairMenuToggle.setAttribute('aria-expanded', String(isOpen));
+    chairSidebar.inert = chairMobileLayout.matches && !isOpen;
+    if (isOpen) chairSidebar.querySelector('a')?.focus();
+    else if (restoreFocus && chairMobileLayout.matches) chairMenuToggle.focus();
+  }
+  chairMenuToggle.addEventListener('click', () => setChairMenu(!document.body.classList.contains('chair-nav-open'), true));
+  chairMenuBackdrop.addEventListener('click', () => setChairMenu(false, true));
+  chairSidebar.addEventListener('click', event => { if (event.target.closest('a')) setChairMenu(false); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && document.body.classList.contains('chair-nav-open')) setChairMenu(false, true); });
+  chairMobileLayout.addEventListener('change', () => setChairMenu(false));
+  setChairMenu(false);
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
   // Tab switching function
@@ -433,8 +456,8 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
       data: {
         labels: projectLabels,
         datasets: [
-          {label: 'Project Score', data: projectScoreValues, backgroundColor: 'rgba(23,107,120,.82)', borderColor: '#176B78', borderWidth: 1, borderRadius: 4},
-          {label: 'Paper Score', data: paperScoreValues, backgroundColor: 'rgba(185,139,101,.82)', borderColor: '#B98B65', borderWidth: 1, borderRadius: 4}
+          {label: 'Project Score', data: projectScoreValues, backgroundColor: '#087A43', borderColor: '#075D34', borderWidth: 1, borderRadius: 4},
+          {label: 'Paper Score', data: paperScoreValues, backgroundColor: '#6F9C2B', borderColor: '#4D6F19', borderWidth: 1, borderRadius: 4}
         ]
       },
       options: {
@@ -500,7 +523,7 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
   const ratingCounts = <?=json_encode($ratingCounts, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)?>;
   const ratingLabels = Object.keys(ratingCounts);
   const ratingValues = Object.values(ratingCounts);
-  const ratingColors = ['#176B78', '#B98B65', '#59747C', '#C9D5D8', '#8D6650'];
+  const ratingColors = ['#087A43', '#6F9C2B', '#246D69', '#84AD73', '#355C3A'];
   const ratingLegend = document.getElementById('rating-legend');
   ratingLabels.forEach((rating, index) => {
     const item = document.createElement('li');

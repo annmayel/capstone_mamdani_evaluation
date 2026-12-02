@@ -1,4 +1,58 @@
-/* Dashboard section only: shared navigation and embedded modules remain unchanged. */
+/* Chairperson portal shell: match evaluator colors without changing menu behavior. */
+.dean-dashboard .dean-dashboard-layout > .sidebar { background: #063d2b; border-right-color: rgba(255,255,255,.1); }
+.dean-dashboard .dean-dashboard-layout .sidebar-header,
+.dean-dashboard .dean-dashboard-layout .sidebar-header .brand-line,
+.dean-dashboard .dean-dashboard-layout .sidebar-header .brand-emphasis,
+.dean-dashboard .dean-dashboard-layout .sidebar-header .brand-copy small { color: #fff; }
+.dean-dashboard .dean-dashboard-layout .sidebar-nav .nav-section-label { color: #fff; }
+.dean-dashboard .dean-dashboard-layout .sidebar-nav li a,
+.dean-dashboard .dean-dashboard-layout .sidebar-nav li a .nav-icon { color: #fff; }
+.dean-dashboard .dean-dashboard-layout .sidebar-nav li a:hover { background: #10583d; color: #fff; }
+.dean-dashboard .dean-dashboard-layout .sidebar-nav li a.active,
+.dean-dashboard .dean-dashboard-layout .sidebar-nav li a.active:hover { background: #087a43; color: #fff; box-shadow: inset 3px 0 #d5ef45; }
+.dean-dashboard .dean-dashboard-layout .sidebar-nav li a:focus-visible { outline: 2px solid #f9dc07; outline-offset: 2px; }
+.dean-dashboard .dean-dashboard-layout .sidebar-user { border-color: rgba(255,255,255,.12); background: rgba(255,255,255,.06); }
+.dean-dashboard .dean-dashboard-layout .sidebar-user-avatar { background: #e0f2e4; color: #06452b; box-shadow: none; }
+.dean-dashboard .dean-dashboard-layout .sidebar-user-info h5 { color: #fff; }
+.dean-dashboard .dean-dashboard-layout .sidebar-user-info p { color: #e0eee3; }
+.dean-dashboard .dean-topbar { background: #fff; }
+.dean-dashboard .dean-topbar-title strong,.dean-dashboard .dean-account-menu summary strong { color: #063d2b; }
+.dean-dashboard .dean-account-avatar { background: #d9f0df; color: #063d2b; }
+.dean-dashboard .dean-notification-button { color: #075f38; }
+.dean-dashboard .dean-notification-button span,
+.dean-dashboard .dean-dashboard-layout .nav-notification-count { background: #d5ef45; color: #063d2b; }
+.dean-dashboard .chair-mobile-toggle,.dean-dashboard .chair-mobile-backdrop { display: none; }
+
+@media (max-width: 720px) {
+  .dean-dashboard .dean-dashboard-layout { display: block; }
+  .dean-dashboard .dean-dashboard-layout > .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1002;
+    width: min(286px, 85vw);
+    height: 100vh;
+    height: 100dvh;
+    box-sizing: border-box;
+    padding: 22px 17px 16px;
+    overflow-y: auto;
+    transform: translateX(-105%);
+    transition: transform .22s ease;
+  }
+  .dean-dashboard.chair-nav-open .dean-dashboard-layout > .sidebar { transform: translateX(0); }
+  .dean-dashboard .dean-dashboard-layout > .main-content { width: 100%; max-width: none; margin-left: 0; padding: 0 17px 35px; box-sizing: border-box; }
+  .dean-dashboard .dean-topbar { display: flex; align-items: center; gap: 12px; min-width: 0; margin: 0 -17px 18px; padding: 0 17px; }
+  .dean-dashboard .dean-topbar-title { flex: 1 1 auto; min-width: 0; }
+  .dean-dashboard .chair-mobile-toggle { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; padding: 8px; border: 1px solid #d4e7d9; border-radius: 8px; background: #fff; color: #063d2b; cursor: pointer; }
+  .dean-dashboard .chair-mobile-toggle svg { display: block; width: 20px; height: 20px; }
+  .dean-dashboard .chair-mobile-backdrop { display: block; position: fixed; inset: 0; z-index: 1001; border: 0; background: rgba(12,31,32,.42); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+  .dean-dashboard.chair-nav-open .chair-mobile-backdrop { opacity: 1; pointer-events: auto; }
+  .dean-dashboard .chair-mobile-toggle:focus-visible { outline: 2px solid #d5ef45; outline-offset: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dean-dashboard .dean-dashboard-layout > .sidebar,.dean-dashboard .chair-mobile-backdrop { transition: none; }
+}
+
+/* Dashboard section only: embedded modules remain unchanged. */
 .dean-dashboard #section-dashboard {
   --overview-ink: #173b2d;
   --overview-muted: #586f64;
@@ -28,7 +82,7 @@
 .dean-dashboard #section-dashboard .stat-card-v2 { position: relative; min-width: 0; min-height: 130px; box-sizing: border-box; padding: 16px; border: 1px solid var(--overview-line); border-radius: 12px; background: #fff; box-shadow: 0 5px 16px rgba(20,62,38,.05); }
 .dean-dashboard #section-dashboard .stat-card-v2:hover { transform: none; box-shadow: 0 7px 19px rgba(20,62,38,.08); }
 .dean-dashboard #section-dashboard .overview-stat-icon { display: grid; place-items: center; position: absolute; top: 15px; right: 15px; width: 36px; height: 36px; border-radius: 10px; background: #e4f3e7; color: #0b713e; }
-.dean-dashboard #section-dashboard .overview-stat-icon.is-gold { background: #fff2c4; color: #876300; }
+.dean-dashboard #section-dashboard .overview-stat-icon.is-gold { background: #f4f9ce; color: #075f38; }
 .dean-dashboard #section-dashboard .overview-stat-icon svg { width: 20px; height: 20px; }
 .dean-dashboard #section-dashboard .stat-card-v2 .card-title { min-height: 35px; margin: 0 42px 5px 0; color: #496457; font: 600 12px/1.4 'Poppins',sans-serif; }
 .dean-dashboard #section-dashboard .stat-card-v2 .card-value { margin: 0 0 6px; color: #0b5d35; font: 700 25px/1.15 'Poppins',sans-serif; }
@@ -51,7 +105,7 @@
 .dean-dashboard #section-dashboard .dean-activity-list li { display: grid; grid-template-columns: 11px minmax(0,1fr); gap: 10px; padding: 10px 0; border-top: 1px solid #edf2ee; }
 .dean-dashboard #section-dashboard .dean-activity-list li:first-child { border-top: 0; }
 .dean-dashboard #section-dashboard .activity-indicator { width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: #62a978; }
-.dean-dashboard #section-dashboard .activity-indicator.paper { background: #d4a324; }
+.dean-dashboard #section-dashboard .activity-indicator.paper { background: #6f9c2b; box-shadow: 0 0 0 3px #eff6de; }
 .dean-dashboard #section-dashboard .activity-indicator.evaluation { background: #168055; }
 .dean-dashboard #section-dashboard .dean-activity-list strong { color: #204735; font-size: 12px; }
 .dean-dashboard #section-dashboard .dean-activity-list p { margin: 3px 0; color: #526b5f; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
