@@ -1,0 +1,25 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/../php/evaluator_history.php';
+$db=new PDO('sqlite::memory:');$db->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
+$db->exec('CREATE TABLE projects(id INTEGER PRIMARY KEY,title TEXT,group_name TEXT)');
+$db->exec('CREATE TABLE student_submissions(id INTEGER PRIMARY KEY,project_id INTEGER,stage TEXT)');
+$db->exec('CREATE TABLE evaluator_assignments(project_id INTEGER,evaluator_id INTEGER)');
+$db->exec('CREATE TABLE final_defense_evaluator_assignments(project_id INTEGER,final_submission_id INTEGER,evaluator_id INTEGER)');
+$db->exec('CREATE TABLE proposal_evaluations(id INTEGER PRIMARY KEY,project_id INTEGER,proposal_submission_id INTEGER,evaluator_id INTEGER,status TEXT,total_score REAL,submitted_at TEXT,updated_at TEXT)');
+$db->exec('CREATE TABLE e3_evaluations(id INTEGER PRIMARY KEY,project_id INTEGER,final_submission_id INTEGER,evaluator_id INTEGER,status TEXT,total_score REAL,submitted_at TEXT,updated_at TEXT)');
+$db->exec("INSERT INTO projects VALUES (1,'Both','A'),(2,'Draft','B'),(3,'Proposal only','C'),(4,'None','D'),(5,'Other','E')");
+$db->exec("INSERT INTO evaluator_assignments VALUES (1,7),(2,7),(3,7),(4,7),(5,8)");
+$db->exec("INSERT INTO student_submissions VALUES (11,1,'proposal'),(12,1,'proposal'),(13,1,'final'),(21,2,'proposal'),(22,2,'final'),(31,3,'proposal'),(51,5,'proposal')");
+$db->exec('INSERT INTO final_defense_evaluator_assignments VALUES (1,13,7),(2,22,7),(1,13,8)');
+$db->exec("INSERT INTO proposal_evaluations VALUES (1,1,11,7,'submitted',70,'2026-01-01','2026-01-01'),(2,1,12,7,'submitted',80,'2026-02-01','2026-02-01'),(3,2,21,7,'submitted',0,'2026-02-02','2026-02-02'),(4,3,31,7,'submitted',NULL,'2026-02-03','2026-02-03'),(5,5,51,8,'submitted',99,'2026-02-04','2026-02-04'),(6,1,12,8,'submitted',100,'2026-03-01','2026-03-01')");
+$db->exec("INSERT INTO e3_evaluations VALUES (1,1,13,7,'submitted',90,'2026-03-01','2026-03-01'),(2,2,22,7,'draft',0,NULL,'2026-03-02'),(3,1,13,8,'submitted',100,'2026-03-01','2026-03-01')");
+$result=evaluator_history_load($db,7);$rows=[];foreach($result['rows'] as $row)$rows[(int)$row['id']]=$row;
+if(count($rows)!==4 || isset($rows[5]))throw new RuntimeException('Project isolation or deduplication failed.');
+if($result['proposal_count']!==3 || $result['final_count']!==1 || $result['total_count']!==4 || abs($result['average']-(170/3))>0.001)throw new RuntimeException('Counts or score average incorrect.');
+if($rows[1]['proposal_score']!==80.0 || $rows[1]['final_score']!==90.0 || $rows[1]['progress']!=='completed' || $rows[1]['last_evaluated']!=='2026-03-01')throw new RuntimeException('Both-stage record incorrect.');
+if($rows[2]['proposal_score']!==0.0 || $rows[2]['final_score']!==null || $rows[2]['final_state']!=='in_progress' || $rows[2]['progress']!=='ongoing')throw new RuntimeException('Zero score or draft handling incorrect.');
+if($rows[3]['proposal_score']!==null || $rows[3]['final_state']!=='not_started' || $rows[3]['progress']!=='ongoing')throw new RuntimeException('Missing score handled incorrectly.');
+if($rows[4]['progress']!=='not_started' || $rows[4]['proposal_score']!==null || $rows[4]['final_score']!==null)throw new RuntimeException('Unstarted project handled incorrectly.');
+$other=evaluator_history_load($db,8);foreach($other['rows'] as $row)if($row['id']==2 || $row['id']==3 || $row['id']==4)throw new RuntimeException('Other evaluator accessed private project records.');
+echo "evaluator_history: ok\n";
