@@ -31,4 +31,8 @@ foreach ([
         throw new RuntimeException('Final Hearing result is missing '.$expected.'.');
     }
 }
+// The reference list must stay independent from the evaluator's Mamdani result.
+foreach (['$classificationBands=array_map', '$officialScoreBand=e3_verdict($officialScore)', 'e3-classification-list', 'Band for Chairperson-confirmed score', 'Pending Confirmation', 'Successful research or project.', 'Certified on CEIT-UR-E5.'] as $marker) {
+    if (!str_contains($page, $marker)) throw new RuntimeException('E3 classification reference is missing '.$marker.'.');
+}
 echo "e3_score_band_display: ok\n";

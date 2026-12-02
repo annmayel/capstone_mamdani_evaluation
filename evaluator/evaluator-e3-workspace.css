@@ -64,3 +64,10 @@
 }
 .e3-workspace .proposal-form-actions .e3-btn:focus-visible,
 .e3-workspace summary:focus-visible { outline: 3px solid #087a43; outline-offset: 2px; }
+
+/* Read-only official CEIT-UR-E3 classification reference. */
+.e3-workspace .e3-classification-list{display:grid;gap:8px;margin:12px 0}
+.e3-workspace .e3-classification-option{align-items:start;padding:10px;min-width:0}
+.e3-workspace .e3-classification-option strong,.e3-workspace .e3-classification-option small{overflow-wrap:anywhere}
+.e3-workspace .e3-classification-option small{font-size:10px;line-height:1.45}
+.e3-workspace .e3-classification-option .e3-confirmed-band{color:#08733e;font-weight:700}
