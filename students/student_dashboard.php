@@ -5,6 +5,7 @@ require_once __DIR__ . '/../php/e3.php';
 require_once __DIR__ . '/../php/proposal_evaluation.php';
 require_once __DIR__ . '/../php/submissions.php';
 require_once __DIR__ . '/../php/student_auth.php';
+require_once __DIR__ . '/../php/student_dashboard_latest_score.php';
 $user = require_approved_student($pdo);
 $verificationSuccess = (string) ($_SESSION['verification_success'] ?? '');
 unset($_SESSION['verification_success']);
@@ -451,6 +452,9 @@ if ($hasFinalDefenseComputedResult && $finalDefenseComputedResult && $finalDefen
     $overviewOfficialVerdict = 'Official Verdict Pending';
     $overviewResultDescription = 'Your Final Defense submission is awaiting completion of the assigned Final Hearing evaluations. Scores and recommendations will appear after every assigned evaluator submits.';
 }
+$latestDashboardScore = $view === 'overview' && $project
+    ? student_dashboard_latest_score($pdo, $uid, (int) $project['id'])
+    : null;
 $highestCriteriaScores = [];
 if ($projectEvaluation) {
     foreach ($criteria as $key => $label) {
@@ -808,7 +812,7 @@ $uploadMessageKey = isset($_GET['uploaded']) ? 'uploaded' : ($_GET['error'] ?? '
 <main class="student-main"><header class="student-topbar"><div><span class="eyebrow">CAPSTONE EVALUATION SYSTEM</span><strong>Student Portal</strong></div><div class="student-account"><span class="student-avatar"><?=esc($initial)?></span><span><strong><?=esc($view === 'overview' ? (($studentAccount['student_id_number'] ?? '') ?: $displayName) : $displayName)?></strong><small>Student</small></span></div></header><div class="student-content">
 <?php if ($verificationSuccess !== ''): ?><div class="register-alert is-success" role="status"><?=esc($verificationSuccess)?></div><?php endif; ?>
 <?php if ($view === 'overview'): ?><div class="student-page-heading"><div><h1><span class="overview-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Student Dashboard</h1><p>Track your BSIT capstone project and fuzzy evaluation progress.</p></div><span class="status-pill <?=$hasFinalDefenseComputedResult ? 'success' : ($hasPendingFinalDefenseEvaluation ? 'info' : $statusClass)?>">● <?=esc($hasFinalDefenseComputedResult ? 'Evaluation Completed' : ($hasPendingFinalDefenseEvaluation ? 'Awaiting Evaluation' : $status))?></span></div>
-<section class="project-banner"><div><span class="banner-kicker">CURRENT CAPSTONE PROJECT</span><h2><?=esc($project['title'] ?? 'No capstone project assigned yet')?></h2><p><?=esc($project['code'] ?? 'Awaiting project registration')?> · <?=esc($project['academic_year'] ?? 'Academic year not set')?></p><a class="btn primary" href="?view=<?=$projectActionView?>"><?=esc($projectActionLabel)?></a></div><div class="banner-score"><small class="banner-result-label"><?=$hasFinalDefenseComputedResult ? 'OFFICIAL VERDICT' : ($hasPendingFinalDefenseEvaluation ? 'FINAL DEFENSE STATUS' : 'FINAL VERDICT')?></small><strong class="banner-verdict"><?=esc($hasFinalDefenseComputedResult ? $overviewOfficialVerdict : ($hasPendingFinalDefenseEvaluation ? 'Awaiting Evaluation' : $rating))?></strong><span class="banner-score-value"><?php if ($hasFinalDefenseComputedResult): ?><?=number_format((float) $overviewScore, 2)?> <em>/ 100</em><?php elseif ($hasPendingFinalDefenseEvaluation): ?>Awaiting final score<?php elseif ($hasFinalResult): ?><?=number_format($overallScore, 2)?> <em>/ 100</em><?php else: ?>Awaiting final score<?php endif; ?></span></div></section>
+<section class="project-banner"><div><span class="banner-kicker">CURRENT CAPSTONE PROJECT</span><h2><?=esc($project['title'] ?? 'No capstone project assigned yet')?></h2><p><?=esc($project['code'] ?? 'Awaiting project registration')?> · <?=esc($project['academic_year'] ?? 'Academic year not set')?></p><a class="btn primary" href="?view=<?=$projectActionView?>"><?=esc($projectActionLabel)?></a></div><div class="banner-score"><?php if ($latestDashboardScore !== null): ?><small class="banner-result-label"><?= $latestDashboardScore['stage'] === 'final' ? 'Latest Final Hearing Score' : 'Latest Proposal Score' ?></small><strong class="banner-verdict"><?=number_format($latestDashboardScore['score'], 2)?> <em>/ 100</em></strong><span class="banner-score-value">Official verdict is shown separately below.</span><?php else: ?><small class="banner-result-label">Latest Evaluation Score</small><strong class="banner-verdict">Not evaluated</strong><span class="banner-score-value">Awaiting evaluation</span><?php endif; ?></div></section>
 <section class="portal-panel verdict-description-card" aria-labelledby="verdict-description-title">
   <div class="verdict-description-heading">
     <span class="verdict-description-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM15 3v4h4M9 11h6M9 15h6"/></svg></span>

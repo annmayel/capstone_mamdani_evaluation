@@ -12,7 +12,7 @@ foreach ([
     '$hasPendingFinalDefenseEvaluation',
     'Evaluation Completed',
     'Awaiting Evaluation',
-    'Awaiting final score',
+    'Awaiting evaluation',
     'MAMDANI FUZZY SCORE',
     'FUZZY LINGUISTIC RATING',
     'PANEL RECOMMENDATION',
