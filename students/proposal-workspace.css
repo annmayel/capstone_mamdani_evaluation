@@ -1,0 +1,43 @@
+/* Project submission workspace, scoped to the student proposal page. */
+.student-portal .proposal-page { min-width:0; }
+.student-portal .proposal-page .student-page-heading { align-items:center; gap:18px; margin-bottom:26px; }
+.student-portal .proposal-page .student-page-heading h1 { display:flex; align-items:center; gap:16px; color:#073f28; font-size:clamp(26px,3vw,40px); line-height:1.16; letter-spacing:-.7px; }
+.student-portal .proposal-page .student-page-heading p { color:#53645d; line-height:1.5; }
+.student-portal .proposal-heading-icon { display:grid; place-items:center; flex:0 0 54px; width:54px; height:54px; border-radius:13px; color:#087941; background:#e4f5e7; }
+.student-portal .proposal-heading-icon svg,.student-portal .proposal-metric-icon svg,.student-portal .proposal-feedback-icon svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.student-portal .proposal-result-dashboard { position:relative; overflow:hidden; margin-bottom:24px; padding:24px; border:1px solid #dcebe0; border-radius:15px; background:#fff; box-shadow:0 6px 20px rgba(0,55,30,.07); }
+.student-portal .proposal-result-heading { align-items:center; padding:0 0 0 16px; border-bottom:0; border-left:5px solid #f4d800; }
+.student-portal .proposal-result-heading .eyebrow { color:#00713b; font-size:11px; letter-spacing:.07em; }
+.student-portal .proposal-result-heading h2 { color:#073f28; font-size:clamp(22px,2.3vw,30px); line-height:1.18; overflow-wrap:anywhere; }
+.student-portal .proposal-result-heading p { color:#53645d; line-height:1.5; }
+.student-portal .proposal-result-score { display:block; padding:14px 18px; border-left:4px solid #f4d800; border-radius:10px; background:#00472d; color:#fff; font-size:26px; line-height:1.2; box-shadow:0 5px 12px rgba(0,55,30,.13); }
+.student-portal .proposal-result-score small { color:#e0f5e5; }
+.student-portal .proposal-result-metrics { gap:12px; padding:24px 0 5px; }
+.student-portal .proposal-result-metrics > div,.student-portal .proposal-result-metrics > div.is-blue,.student-portal .proposal-result-metrics > div.is-green { display:flex; flex-direction:column; min-height:125px; box-sizing:border-box; padding:15px; background:#f2faf3; border:1px solid #d7ebdb; border-radius:10px; }
+.student-portal .proposal-result-metrics > div:nth-child(3) { background:#fffbea; border-color:#f0e8c5; }
+.student-portal .proposal-metric-icon { display:grid !important; place-items:center; width:30px; height:30px; margin:0 0 10px !important; color:#007e40 !important; }
+.student-portal .proposal-metric-icon svg { width:25px; height:25px; }
+.student-portal .proposal-result-metrics small { color:#41574b; font-size:11px; line-height:1.35; }
+.student-portal .proposal-result-metrics strong,.student-portal .proposal-result-metrics .is-blue strong,.student-portal .proposal-result-metrics .is-green strong { color:#073f28; font-size:14px; line-height:1.35; }
+.student-portal .proposal-result-metrics span:not(.proposal-metric-icon) { color:#546a5d; font-size:10px; }
+.student-portal .panel-feedback-disclosure { margin-top:17px; border:1px solid #dbe9df; border-radius:10px; }
+.student-portal .panel-feedback-disclosure summary { padding:15px; color:#103b29; font-size:13px; list-style:none; }
+.student-portal .panel-feedback-disclosure summary::-webkit-details-marker { display:none; }
+.student-portal .panel-feedback-disclosure summary::after { content:''; width:8px; height:8px; margin-left:auto; border-right:2px solid #087a40; border-bottom:2px solid #087a40; transform:rotate(45deg); }
+.student-portal .panel-feedback-disclosure[open] summary::after { transform:rotate(225deg); }
+.student-portal .proposal-feedback-icon { display:grid; place-items:center; color:#087a40 !important; }
+.student-portal .proposal-feedback-icon svg { width:21px; height:21px; }
+.student-portal .proposal-page .proposal-context { padding:17px 20px; border-radius:10px; }
+.student-portal .proposal-project-code { display:block; margin-top:4px; color:#52655d; font-size:11px; overflow-wrap:anywhere; }
+.student-portal .proposal-timeline { margin:2px 0 24px; }
+.student-portal .proposal-timeline .eyebrow { color:#00713b; letter-spacing:.06em; }
+.student-portal .proposal-timeline ol { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; list-style:none; padding:0; margin:14px 0 0; }
+.student-portal .proposal-timeline li { min-width:0; display:flex; align-items:flex-start; gap:9px; color:#52655d; }
+.student-portal .proposal-timeline-mark { display:grid; place-items:center; flex:0 0 28px; width:28px; height:28px; border-radius:50%; border:1px solid #cadbd0; color:#60766a; background:#f7faf8; font-weight:800; }
+.student-portal .proposal-timeline li.is-complete .proposal-timeline-mark { color:white; background:#008a45; border-color:#008a45; }
+.student-portal .proposal-timeline strong,.student-portal .proposal-timeline small { display:block; overflow-wrap:anywhere; }
+.student-portal .proposal-timeline strong { color:#123d2b; font-size:12px; line-height:1.35; }
+.student-portal .proposal-timeline small { margin-top:3px; color:#52655d; font-size:10px; line-height:1.4; }
+@media(max-width:1080px){.student-portal .proposal-result-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:680px){.student-portal .proposal-page .student-page-heading h1{font-size:27px;gap:10px}.student-portal .proposal-heading-icon{width:44px;height:44px;flex-basis:44px}.student-portal .proposal-result-dashboard{padding:17px}.student-portal .proposal-result-heading{display:block}.student-portal .proposal-result-score{display:inline-block;white-space:normal;margin-top:13px;font-size:23px}.student-portal .proposal-result-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding-top:18px}.student-portal .proposal-result-metrics > div:last-child{grid-column:1/-1}.student-portal .proposal-timeline ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.student-portal .proposal-result-metrics{grid-template-columns:minmax(0,1fr)}.student-portal .proposal-result-metrics > div:last-child{grid-column:auto}}

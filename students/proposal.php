@@ -226,6 +226,7 @@ $revisionProgressLabel = match ($revisionUploadState) {
   <link rel="stylesheet" href="proposal-results.css?v=20261127-final-defense-results">
   <link rel="stylesheet" href="final-defense.css?v=20261126">
   <link rel="stylesheet" href="student-portal-theme.css?v=20261203">
+  <link rel="stylesheet" href="proposal-workspace.css?v=20261203">
   <link rel="icon" type="image/png" href="../favicon.png?v=20261016">
 </head>
 <body class="student-portal">
@@ -239,7 +240,7 @@ $revisionProgressLabel = match ($revisionUploadState) {
     <div class="student-content">
       <div class="proposal-page">
         <div class="student-page-heading">
-          <div><h1>Project Submission</h1><p>Submit each paper on your registered capstone project and track its official review.</p></div>
+          <div><h1><span class="proposal-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v7M14 3v5h5M6 3v18h7M16 20v-6m-3 3 3-3 3 3"/></svg></span>Project Submission</h1><p>Submit each paper on your registered capstone project and track its official review.</p></div>
           <span class="status-pill <?=$mainStatusClass?>">● <?=esc($mainStatus)?></span>
         </div>
 
@@ -254,11 +255,11 @@ $revisionProgressLabel = match ($revisionUploadState) {
               <span class="proposal-result-score"><?=number_format((float) $proposalPanelTotal, 2)?> <small>/ 100</small></span>
             </div>
             <div class="proposal-result-metrics">
-              <div><small>Consolidated Score</small><strong><?=number_format((float) $proposalPanelTotal, 2)?> / 100</strong></div>
-              <div class="is-blue"><small>Fuzzy Linguistic Rating</small><strong><?=esc($proposalRecommendation['fuzzy']['rating'])?></strong></div>
-              <div><small>Defuzzified Output</small><strong><?=number_format((float) $proposalRecommendation['fuzzy']['defuzz'], 2)?> / 100</strong></div>
-              <div class="is-green"><small>Panel Recommendation</small><strong><?=esc($proposalRecommendation['label'])?></strong></div>
-              <div><small>Panel Evaluation Status</small><strong><?=esc($panelStatusLabel)?></strong><span><?=esc((string) ($proposalPanel['submitted_count'] ?? 0))?> of <?=esc((string) ($proposalPanel['assigned_count'] ?? 0))?> evaluators submitted</span></div>
+              <div><span class="proposal-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8 12l2 2 5-5"/></svg></span><small>Consolidated Score</small><strong><?=number_format((float) $proposalPanelTotal, 2)?> / 100</strong></div>
+              <div class="is-blue"><span class="proposal-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m7 4 8 0M7 4l7 8-7 8h8"/></svg></span><small>Fuzzy Linguistic Rating</small><strong><?=esc($proposalRecommendation['fuzzy']['rating'])?></strong></div>
+              <div><span class="proposal-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></span><small>Defuzzified Output</small><strong><?=number_format((float) $proposalRecommendation['fuzzy']['defuzz'], 2)?> / 100</strong></div>
+              <div class="is-green"><span class="proposal-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10v10H4V10h3Zm0 9h10l2-8h-6l1-6c0-2-2-3-3-1l-4 6"/></svg></span><small>Panel Recommendation</small><strong><?=esc($proposalRecommendation['label'])?></strong></div>
+              <div><span class="proposal-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5"/></svg></span><small>Panel Evaluation Status</small><strong><?=esc($panelStatusLabel)?></strong><span><?=esc((string) ($proposalPanel['submitted_count'] ?? 0))?> of <?=esc((string) ($proposalPanel['assigned_count'] ?? 0))?> evaluators submitted</span></div>
             </div>
 
             <?php if ($revisionAccepted || (!$proposalStageCompleted && ($majorRevisionRequired || $revisionCycle))): ?>
@@ -316,7 +317,7 @@ $revisionProgressLabel = match ($revisionUploadState) {
               <?php endif; ?>
             <?php endif; ?>
 
-            <details class="panel-feedback-disclosure" <?= ($majorRevisionRequired || $revisionAccepted) ? 'open' : '' ?>><summary><span aria-hidden="true">☷</span> Panel Comments &amp; Decision</summary><div class="panel-feedback-list">
+            <details class="panel-feedback-disclosure" <?= ($majorRevisionRequired || $revisionAccepted) ? 'open' : '' ?>><summary><span class="proposal-feedback-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4V4Zm4 5h8M8 13h6"/></svg></span> Panel Comments &amp; Decision</summary><div class="panel-feedback-list">
               <?php foreach ($proposalEvaluations as $evaluation): $evaluatorName = $proposalEvaluatorNames[(int) $evaluation['evaluator_id']] ?? 'Panel evaluator'; ?>
                 <article class="panel-feedback-card"><header><div><span class="panel-avatar" aria-hidden="true">●</span><strong><?=esc($evaluatorName)?></strong><small>Panel evaluator</small></div><b><?=number_format((float) $evaluation['total_score'], 2)?> / 100</b></header>
                   <?php if (trim((string) ($evaluation['overall_comments'] ?? '')) !== ''): ?><p><strong>Comments:</strong> <?=nl2br(esc($evaluation['overall_comments']))?></p><?php endif; ?>
@@ -335,12 +336,45 @@ $revisionProgressLabel = match ($revisionUploadState) {
         <?php endif; ?>
 
         <section class="portal-panel">
-          <div class="proposal-context"><div><span class="eyebrow">REGISTERED PROJECT</span><strong><?=esc($project['title'] ?? 'No project registered yet')?></strong></div><span class="proposal-context-mark" aria-hidden="true">01</span></div>
+          <div class="proposal-context"><div><span class="eyebrow">REGISTERED PROJECT</span><strong><?=esc($project['title'] ?? 'No project registered yet')?></strong><?php if (!empty($project['code'])): ?><small class="proposal-project-code">Project code: <?=esc($project['code'])?></small><?php endif; ?></div><span class="proposal-context-mark" aria-hidden="true">01</span></div>
           <?php if (!$project): ?>
             <div class="empty-state"><strong>Your papers will be available after your project is registered.</strong><br>The Chairperson or adviser must first link a capstone project to this student account.</div>
           <?php elseif (!$tableReady): ?>
             <div class="empty-state">Submission storage is not configured. Run the existing submission migrations and <code>sql/migrations/019_stage_submission_workflow.sql</code>.</div>
           <?php else: ?>
+            <?php
+              // Keep the timeline scoped to the submission being displayed. A
+              // previous panel may be shown above as context for a revision.
+              $timelineSubmissionId = (int) ($proposalSubmission['id'] ?? 0);
+              $timelineIsRevision = $revisionCycle && $timelineSubmissionId > 0
+                  && (int) ($revisionCycle['revision_submission_id'] ?? 0) === $timelineSubmissionId;
+              $panelMatchesSubmission = $proposalPercentage !== null && $timelineSubmissionId > 0 && count($proposalEvaluations) > 0;
+              foreach ($proposalEvaluations as $evaluation) {
+                  if ((int) ($evaluation['proposal_submission_id'] ?? 0) !== $timelineSubmissionId) $panelMatchesSubmission = false;
+              }
+              $timelineCompleted = $timelineIsRevision ? $revisionAccepted : $panelMatchesSubmission;
+              $proposalStarted = $timelineIsRevision
+                  ? in_array((string) ($revisionCycle['status'] ?? ''), ['pending_panel_review', 'accepted', 'returned'], true)
+                  : ($panelMatchesSubmission || (int) ($proposalPanel['submitted_count'] ?? 0) > 0 || in_array((string) ($proposalSubmission['status'] ?? ''), ['under_evaluation', 'evaluated', 'accepted', 'approved', 'revision_requested'], true));
+              $completedDates = array_filter(array_column($proposalEvaluations, 'submitted_at'));
+              $completedDate = $timelineIsRevision
+                  ? ($revisionAccepted ? ($revisionCycle['completed_at'] ?? null) : null)
+                  : ($panelMatchesSubmission && count($completedDates) === count($proposalEvaluations) ? max($completedDates) : null);
+              $approvalDate = $proposalStageCompleted
+                  ? ($revisionAccepted ? ($revisionCycle['completed_at'] ?? null) : ($project['proposal_confirmed_at'] ?? null))
+                  : null;
+              $completionPendingText = $timelineIsRevision && ($revisionCycle['status'] ?? '') === 'returned'
+                  ? 'Corrections required' : 'Pending';
+              $timelineItems = [
+                  ['Submitted', (bool) $proposalSubmission, $proposalSubmission['created_at'] ?? null, 'Pending'],
+                  ['Under Evaluation', $proposalStarted, null, 'Pending'],
+                  ['Completed', $timelineCompleted, $completedDate, $completionPendingText],
+                  ['Approved', (bool) $proposalStageCompleted, $approvalDate, 'Pending'],
+              ];
+            ?>
+            <div class="proposal-timeline" aria-label="Proposal evaluation timeline"><span class="eyebrow">STAGE 1 &mdash; PROPOSAL EVALUATION</span><ol>
+              <?php foreach ($timelineItems as [$timelineLabel, $timelineDone, $timelineDate, $timelinePendingText]): ?><li class="<?= $timelineDone ? 'is-complete' : 'is-pending' ?>"><span class="proposal-timeline-mark" aria-hidden="true"><?= $timelineDone ? '&#10003;' : '&#9675;' ?></span><span><strong><?=esc($timelineLabel)?></strong><small><?= $timelineDone ? ($timelineDate ? esc($formatDate($timelineDate)) : 'Recorded') : esc($timelinePendingText) ?></small></span></li><?php endforeach; ?>
+            </ol></div>
             <div class="panel-heading">
               <div><span class="eyebrow">STAGE 1</span><h3>Proposal Paper Submission</h3></div>
               <span class="status-pill <?=in_array($latestProposalStatus, ['Approved', 'Accepted'], true) ? 'success' : (in_array($latestProposalStatus, ['Revision Required', 'Under Evaluation'], true) ? 'warning' : ($proposalSubmission ? 'info' : 'muted'))?>">● <?=esc($latestProposalStatus)?></span>
