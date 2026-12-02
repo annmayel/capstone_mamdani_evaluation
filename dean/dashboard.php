@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../php/fuzzy_engine.php';
+require_once __DIR__ . '/../php/dashboard_stage_scores.php';
 if (session_status() !== PHP_SESSION_ACTIVE) { session_start(); }
 if (empty($_SESSION['user']) || $_SESSION['user']['role'] !== 'dean') { header('Location: ../index.php'); exit; }
 
@@ -36,44 +37,44 @@ $dashboardProjects = $pdo->query('SELECT id, code, title, group_name FROM projec
 $totalProjects = count($dashboardProjects);
 $totalEvaluators = $pdo->query("SELECT COUNT(*) FROM users WHERE role='evaluator' OR (role='dean' AND can_evaluate = 1)")->fetchColumn();
 $scoreComparisonProjects = [];
-$projectScoreTotals = ['project' => 0.0, 'paper' => 0.0];
-$projectScoreCounts = ['project' => 0, 'paper' => 0];
+$projectScoreTotals = ['proposal' => 0.0, 'final' => 0.0];
+$projectScoreCounts = ['proposal' => 0, 'final' => 0];
+$stageResultsByProject = [];
 $projectsWithScores = 0;
 $ratingCounts = [];
 foreach ($dashboardProjects as $project) {
-  $scores = fuzzy_consolidated_scores($pdo, (int) $project['id']);
-  if ($scores['project_score'] !== null || $scores['paper_score'] !== null) {
+  $scores = dashboard_stage_results($pdo, (int) $project['id']);
+  $stageResultsByProject[(int)$project['id']] = $scores;
+  if ($scores['proposal_score'] !== null || $scores['final_score'] !== null) {
     $projectsWithScores++;
   }
   $scoreComparisonProjects[] = [
     'id' => (int) $project['id'],
     'code' => $project['code'],
     'title' => $project['title'],
-    'project_score' => $scores['project_score'],
-    'paper_score' => $scores['paper_score'],
+    'proposal_score' => $scores['proposal_score'],
+    'final_score' => $scores['final_score'],
   ];
-  foreach (['project', 'paper'] as $scoreType) {
+  foreach (['proposal', 'final'] as $scoreType) {
     $score = $scores[$scoreType . '_score'];
     if ($score !== null) {
       $projectScoreTotals[$scoreType] += $score;
       $projectScoreCounts[$scoreType]++;
     }
   }
-  if ($scores['final_score'] !== null) {
-    $rating = official_verdict_from_score($scores['final_score'])['label'];
+  if ($scores['verdict'] !== null) {
+    $rating = $scores['verdict'];
     $ratingCounts[$rating] = ($ratingCounts[$rating] ?? 0) + 1;
   }
 }
-$avgProject = $projectScoreCounts['project'] ? round($projectScoreTotals['project'] / $projectScoreCounts['project'], 2) : 0;
-$avgPaper = $projectScoreCounts['paper'] ? round($projectScoreTotals['paper'] / $projectScoreCounts['paper'], 2) : 0;
+$avgProposal = $projectScoreCounts['proposal'] ? round($projectScoreTotals['proposal'] / $projectScoreCounts['proposal'], 2) : null;
+$avgFinal = $projectScoreCounts['final'] ? round($projectScoreTotals['final'] / $projectScoreCounts['final'], 2) : null;
 $recentProjects = $pdo->query('SELECT id, code, title, group_name FROM projects ORDER BY id DESC LIMIT 8')->fetchAll(PDO::FETCH_ASSOC);
 foreach ($recentProjects as &$recentProject) {
-  $scores = fuzzy_consolidated_scores($pdo, (int) $recentProject['id']);
-  $verdict = $scores['final_score'] === null ? null : official_verdict_from_score($scores['final_score']);
-  $recentProject['project_score'] = $scores['project_score'];
-  $recentProject['paper_score'] = $scores['paper_score'];
+  $scores = $stageResultsByProject[(int)$recentProject['id']];
+  $recentProject['proposal_score'] = $scores['proposal_score'];
   $recentProject['final_score'] = $scores['final_score'];
-  $recentProject['verdict'] = $verdict['label'] ?? 'Awaiting both evaluations';
+  $recentProject['verdict'] = $scores['verdict'] ?? 'Pending confirmation';
 }
 unset($recentProject);
 $recentActivity = $pdo->query(
@@ -185,25 +186,25 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
           </div>
           <div class="stat-card-v2">
             <span class="overview-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 17v-5M12 17V5M18 17V9"/></svg></span>
-            <div class="card-title">Average Project Score</div>
-            <div class="card-value"><?=esc($avgProject)?> <small>/ 100</small></div>
-            <div class="stat-caption">Panel average across scored projects</div>
+            <div class="card-title">Average Proposal Score</div>
+            <div class="card-value"><?=$avgProposal === null ? 'Pending' : esc(number_format($avgProposal, 2))?> <small>/ 100</small></div>
+            <div class="stat-caption">Average of available proposal panel scores</div>
           </div>
           <div class="stat-card-v2">
             <span class="overview-stat-icon is-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></span>
-            <div class="card-title">Average Paper Score</div>
-            <div class="card-value"><?=esc($avgPaper)?> <small>/ 100</small></div>
-            <div class="stat-caption">Panel average across scored papers</div>
+            <div class="card-title">Average Final Hearing Score</div>
+            <div class="card-value"><?=$avgFinal === null ? 'Pending' : esc(number_format($avgFinal, 2))?> <small>/ 100</small></div>
+            <div class="stat-caption">Average of available final hearing panel scores</div>
           </div>
         </div>
         <div class="dean-overview-grid">
-          <section class="dean-panel dean-score-panel"><div class="dean-panel-heading"><div><h2>Evaluation Overview</h2><p>Panel-average scores by registered project</p></div><a href="#analytics" onclick="return showSection('analytics')">View analytics</a></div><div class="dean-overview-summary"><div><span>Projects with scores</span><strong><?=esc($projectsWithScores)?></strong></div><div><span>Not yet scored</span><strong><?=esc($totalProjects - $projectsWithScores)?></strong></div><div><span>Rated projects</span><strong><?=esc(array_sum($ratingCounts))?></strong></div></div><div class="dean-chart-scroll" role="region" aria-label="Evaluation overview chart; scroll horizontally on narrow screens" tabindex="0"><div class="dean-main-chart"><canvas id="scoreComparisonChart"></canvas></div></div></section>
+          <section class="dean-panel dean-score-panel"><div class="dean-panel-heading"><div><h2>Evaluation Overview</h2><p>Proposal and Final Hearing panel averages for the latest submission in each stage; partial panels are provisional.</p></div><a href="#analytics" onclick="return showSection('analytics')">View analytics</a></div><div class="dean-overview-summary"><div><span>Projects with stage scores</span><strong><?=esc($projectsWithScores)?></strong></div><div><span>Not yet scored</span><strong><?=esc($totalProjects - $projectsWithScores)?></strong></div><div><span>Published final verdicts</span><strong><?=esc(array_sum($ratingCounts))?></strong></div></div><div class="dean-chart-scroll" role="region" aria-label="Evaluation overview chart; scroll horizontally on narrow screens" tabindex="0"><div class="dean-main-chart"><canvas id="scoreComparisonChart"></canvas></div></div></section>
           <div class="dean-overview-side">
           <section class="dean-panel dean-activity-panel"><div class="dean-panel-heading"><div><h2>Recent Activity</h2><p>Latest project and evaluation updates</p></div><a href="#notifications" onclick="return showSection('notifications')">View Notifications</a></div><?php if (!$recentActivity): ?><div class="dean-empty-state">No project or evaluation activity yet.</div><?php else: ?><ol class="dean-activity-list"><?php foreach (array_slice($recentActivity, 0, 5) as $activity): ?><li><span class="activity-indicator <?=str_contains($activity['activity_type'], 'Paper') ? 'paper' : (str_contains($activity['activity_type'], 'Project') && str_contains($activity['detail'], 'submitted') ? 'evaluation' : 'project')?>"></span><div><strong><?=esc($activity['activity_type'])?></strong><p><?=esc($activity['detail'])?> · <?=esc($activity['title'])?></p><time><?=esc($activity['created_at'] ? date('M j, Y g:i A', strtotime($activity['created_at'])) : 'Registration date unavailable')?></time></div></li><?php endforeach; ?></ol><?php endif; ?></section>
-          <section class="dean-panel dean-rating-panel"><div class="dean-panel-heading"><div><h2>Final Rating Distribution</h2><p>Official CEIT-T07B verdicts</p></div></div><div class="dean-rating-chart"><canvas id="donutChart"></canvas></div><ul class="dean-rating-legend" id="rating-legend"></ul></section>
+          <section class="dean-panel dean-rating-panel"><div class="dean-panel-heading"><div><h2>Final Hearing Verdict Distribution</h2><p>Published CEIT-UR-E3 verdicts for the latest final submission</p></div></div><div class="dean-rating-chart"><canvas id="donutChart"></canvas></div><ul class="dean-rating-legend" id="rating-legend"></ul><?php if (!$ratingCounts): ?><p>No published Final Hearing verdicts yet.</p><?php endif; ?></section>
           </div>
         </div>
-        <section class="dean-panel dean-recent-projects"><div class="dean-panel-heading"><div><h2>Recent Projects</h2><p>Latest panel averages and official verdicts</p></div><a href="#project_setup" onclick="return showSection('project_setup')">Manage projects</a></div><div class="dean-table-scroll"><table class="dean-data-table"><thead><tr><th>Code</th><th>Project</th><th>Group</th><th>Project Average</th><th>Paper Average</th><th>Final Average</th><th>CEIT-T07B Verdict</th></tr></thead><tbody><?php if (!$recentProjects): ?><tr><td colspan="7">No projects registered.</td></tr><?php else: foreach ($recentProjects as $project): ?><tr><td><?=esc($project['code'])?></td><td><?=esc($project['title'])?></td><td><?=esc($project['group_name'] ?: 'Not set')?></td><td><?=esc($project['project_score'] === null ? 'Pending' : number_format($project['project_score'], 2))?></td><td><?=esc($project['paper_score'] === null ? 'Pending' : number_format($project['paper_score'], 2))?></td><td><?=esc($project['final_score'] === null ? 'Pending' : number_format($project['final_score'], 2) . ' / 100')?></td><td><?=esc($project['verdict'])?></td></tr><?php endforeach; endif; ?></tbody></table></div></section>
+        <section class="dean-panel dean-recent-projects"><div class="dean-panel-heading"><div><h2>Recent Projects</h2><p>Latest stage panel averages and published Final Hearing verdicts</p></div><a href="#project_setup" onclick="return showSection('project_setup')">Manage projects</a></div><div class="dean-table-scroll"><table class="dean-data-table"><thead><tr><th>Code</th><th>Project</th><th>Group</th><th>Proposal Average</th><th>Final Hearing Average</th><th>Official Final Hearing Verdict</th></tr></thead><tbody><?php if (!$recentProjects): ?><tr><td colspan="6">No projects registered.</td></tr><?php else: foreach ($recentProjects as $project): ?><tr><td><?=esc($project['code'])?></td><td><?=esc($project['title'])?></td><td><?=esc($project['group_name'] ?: 'Not set')?></td><td><?=esc($project['proposal_score'] === null ? 'Pending' : number_format($project['proposal_score'], 2))?></td><td><?=esc($project['final_score'] === null ? 'Pending' : number_format($project['final_score'], 2))?></td><td><?=esc($project['verdict'])?></td></tr><?php endforeach; endif; ?></tbody></table></div></section>
       </div>
 
       <div id="section-profile" class="content-section" style="display: none;">
@@ -446,8 +447,8 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
     const title = String(project.title || 'Untitled Project').trim();
     return code ? `${code} · ${title}` : title;
   });
-  const projectScoreValues = scoreComparisonProjects.map(project => project.project_score === null ? null : Number(project.project_score));
-  const paperScoreValues = scoreComparisonProjects.map(project => project.paper_score === null ? null : Number(project.paper_score));
+  const proposalScoreValues = scoreComparisonProjects.map(project => project.proposal_score === null ? null : Number(project.proposal_score));
+  const finalScoreValues = scoreComparisonProjects.map(project => project.final_score === null ? null : Number(project.final_score));
   
   const scoreComparisonCanvas = document.getElementById('scoreComparisonChart');
   if (scoreComparisonCanvas) {
@@ -458,8 +459,8 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
       data: {
         labels: projectLabels,
         datasets: [
-          {label: 'Project Score', data: projectScoreValues, backgroundColor: '#087A43', borderColor: '#075D34', borderWidth: 1, borderRadius: 4},
-          {label: 'Paper Score', data: paperScoreValues, backgroundColor: '#6F9C2B', borderColor: '#4D6F19', borderWidth: 1, borderRadius: 4}
+          {label: 'Proposal Score', data: proposalScoreValues, backgroundColor: '#087A43', borderColor: '#075D34', borderWidth: 1, borderRadius: 4},
+          {label: 'Final Hearing Score', data: finalScoreValues, backgroundColor: '#6F9C2B', borderColor: '#4D6F19', borderWidth: 1, borderRadius: 4}
         ]
       },
       options: {
@@ -529,7 +530,11 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
   const ratingLegend = document.getElementById('rating-legend');
   ratingLabels.forEach((rating, index) => {
     const item = document.createElement('li');
-    item.innerHTML = `<span style="--legend-color:${ratingColors[index % ratingColors.length]}"></span><strong>${rating}</strong><small>${ratingValues[index]}</small>`;
+    const swatch = document.createElement('span');
+    swatch.style.setProperty('--legend-color', ratingColors[index % ratingColors.length]);
+    const label = document.createElement('strong'); label.textContent = rating;
+    const count = document.createElement('small'); count.textContent = String(ratingValues[index]);
+    item.append(swatch, label, count);
     ratingLegend.append(item);
   });
   new Chart(document.getElementById('donutChart'), {
