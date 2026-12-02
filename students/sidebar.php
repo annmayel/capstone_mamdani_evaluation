@@ -19,6 +19,7 @@ $sidebarSections = [
     ['label' => 'Account', 'items' => ['profile' => ['profile', 'Profile Settings']]],
 ];
 ?>
+<input class="student-portal-menu-check" type="checkbox" id="student-portal-menu" aria-label="Show student navigation"><label class="student-portal-menu-toggle" for="student-portal-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></label>
 <aside class="student-sidebar" id="student-sidebar">
   <div class="student-brand-row">
     <a class="student-brand" href="student_dashboard.php?view=overview" aria-label="Capstone Evaluation System student dashboard">

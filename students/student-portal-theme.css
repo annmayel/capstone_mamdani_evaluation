@@ -1,0 +1,73 @@
+﻿/* Shared student-only portal palette and navigation. */
+.student-portal { --student-ink:#103b29; --student-muted:#52655d; --student-line:#dcebe0; --student-accent:#007b40; background:#f7faf7; }
+.student-portal .student-sidebar { background:#003b27; border-right:6px solid #f9dc07; box-sizing:border-box; }
+.student-portal .student-nav a.active { background:#008a45; border-left:3px solid #f9dc07; color:#fff; box-shadow:0 3px 10px rgba(0,80,40,.24); }
+.student-portal .student-nav a:hover,.student-portal .student-sidebar-footer a:hover { background:#075438; color:#fff; }
+.student-portal .student-nav-badge { background:#f9dc07; color:#003b27; }
+.student-portal .student-brand small { color:#e2f5e7; }
+.student-portal .student-sidebar-avatar,.student-portal .student-avatar,.student-portal .profile-avatar { background:#dff4e3; color:#006831; }
+.student-portal .student-topbar { background:#fff; border-bottom:1px solid #e5eee8; }
+.student-portal .student-topbar .eyebrow,.student-portal .eyebrow,.student-portal .banner-kicker { color:#007139; }
+.student-portal .student-page-heading h1,.student-portal .student-profile-page h1,.student-portal .panel-heading h3 { color:#064b2b; }
+.student-portal .student-main { min-width:0; }
+.student-portal .student-content { min-width:0; }
+.student-portal .portal-panel,.student-portal .student-stat { background:#fff; border-color:#dcebe0; box-shadow:0 5px 16px rgba(0,55,30,.05); }
+.student-portal .btn.primary,.student-portal button.btn.primary { color:#fff; background:#008a45; border-color:#008a45; }
+.student-portal .btn.primary:hover,.student-portal button.btn.primary:hover { background:#006d38; border-color:#006d38; }
+.student-portal .panel-heading a,.student-portal .panel-score,.student-portal .score-row strong { color:#087743; }
+.student-portal .score-row b { background:#008a45; }
+.student-portal .stat-icon.teal,.student-portal .stat-icon.blue,.student-portal .stat-icon.violet { color:#008344; background:#e3f5e7; }
+.student-portal .proposal-page { --proposal-ink:#103b29; --proposal-muted:#52655d; --proposal-line:#dcebe0; --proposal-accent:#007b40; --proposal-soft:#f1f9f3; }
+.student-portal .proposal-page .proposal-context,.student-portal .proposal-page .proposal-upload-surface { background:#f4faf5; border-color:#cce4d2; }
+.student-portal .proposal-page .proposal-context-mark,.student-portal .proposal-page .proposal-upload-icon,.student-portal .proposal-page .proposal-resource-icon { background:#e3f5e7; border-color:#cae7d1; color:#007b40; }
+.student-portal .proposal-page .proposal-upload-surface input[type=file]::file-selector-button { background:#e3f5e7; color:#075b37; }
+.student-portal .proposal-page .proposal-form-footer .btn { background:#008a45; border-color:#008a45; box-shadow:none; }
+.student-portal .proposal-page .proposal-form-footer .btn:hover { background:#006d38; }
+.student-portal .proposal-result-heading .eyebrow,.student-portal .proposal-result-score,.student-portal .final-results-header .eyebrow { color:#087743; }
+.student-portal .student-history-page { --history-ink:#103b29; --history-muted:#52655d; --history-line:#dcebe0; --history-teal:#007b40; --history-beige:#e3f5e7; }
+.student-portal .student-history-page .history-page-heading .eyebrow,.student-portal .student-history-page .history-filter-actions a { color:#087743; }
+.student-portal .student-history-page .history-filter-actions button { background:#008a45; border-color:#008a45; }
+.student-portal .student-history-page .history-filter-actions button:hover { background:#006d38; }
+.student-portal .student-history-page .history-summary-icon.evaluation,.student-portal .student-history-page .history-record.evaluation .history-marker { background:#e3f5e7; color:#007b40; }
+.student-portal .student-profile-page { --profile-ink:#103b29; --profile-muted:#52655d; --profile-line:#dcebe0; --profile-beige:#008a45; }
+.student-portal .student-profile-page .student-profile-eyebrow { color:#087743; }
+.student-portal .student-profile-page .student-profile-avatar,.student-portal .student-profile-page .student-profile-detail-icon,.student-portal .student-profile-page .student-profile-section-mark,.student-portal .student-profile-page .student-profile-edit { color:#075b37; background:#e3f5e7; border-color:#cae7d1; }
+.student-portal .student-profile-page .student-profile-edit:hover { background:#d5f0db; border-color:#9fd2aa; }
+.student-portal .notification-heading-icon,.student-portal .notification-icon,.student-portal .notification-group-label { color:#075b37; background:#e3f5e7; }
+.student-portal .notification-group-heading h2 { color:#103b29; }
+.student-portal .notification-toolbar { border-top-color:#008a45; }
+.student-portal .notification-list { border-left-color:#cce4d2; }
+.student-portal .notification-bulk-button,.student-portal .notification-clear-button,.student-portal .notification-apply-button,.student-portal .notification-status-tab.active { color:#fff; background:#008a45; border-color:#008a45; }
+.student-portal .notification-bulk-button:hover,.student-portal .notification-clear-button:hover,.student-portal .notification-apply-button:hover { background:#006d38; border-color:#006d38; }
+.student-portal .notification-status-tab.active .notification-tab-count { color:#075b37; background:#e3f5e7; }
+.student-portal .notification-filter-label svg { stroke:#007b40; }
+.student-portal .notification-card.unread { background:#f2faf4; border-color:#dcebe0; border-left-color:#008a45; }
+.student-portal .notification-card.unread .notification-title-line h3::before { background:#008a45; }
+.student-portal a:focus-visible,.student-portal button:focus-visible,.student-portal input:focus-visible,.student-portal select:focus-visible { outline:2px solid #78bb73; outline-offset:2px; }
+.student-portal-menu-check,.student-portal-menu-toggle { display:none; }
+@media(max-width:680px){
+ .student-portal .student-portal-menu-check { display:block; position:fixed; left:18px; top:19px; width:42px; height:42px; opacity:0; z-index:101; cursor:pointer; }
+ .student-portal .student-portal-menu-toggle { position:fixed; top:19px; left:18px; z-index:100; display:grid; place-items:center; width:42px; height:42px; border:1px solid #c8e2ce; border-radius:9px; color:#075b37; background:#fff; box-shadow:0 3px 10px rgba(0,50,25,.08); cursor:pointer; }
+ .student-portal .student-portal-menu-toggle svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+ .student-portal .student-portal-menu-toggle span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+ .student-portal .student-portal-menu-check:focus-visible + .student-portal-menu-toggle { outline:3px solid #c0e772; outline-offset:2px; }
+ .student-portal .student-sidebar,.student-portal .student-sidebar.is-collapsed { display:none; position:fixed; z-index:99; top:70px; bottom:0; left:0; width:min(300px,88vw); height:auto; min-height:0; padding:14px; overflow-y:auto; border-right:5px solid #f9dc07; border-bottom:0; box-shadow:6px 0 24px rgba(0,40,20,.22); }
+ .student-portal .student-portal-menu-check:checked ~ .student-sidebar { display:flex; flex-direction:column; }
+ .student-portal .student-nav,.student-portal .student-sidebar.is-collapsed .student-nav { display:block; }
+ .student-portal .student-topbar { padding-left:72px; }
+ .student-portal .student-account > span:last-child { display:block; }
+ .student-portal .student-account strong { font-size:11px; overflow-wrap:anywhere; }
+}
+/* Maintain contrast and consistent controls across all student views. */
+.student-portal .result-hero .banner-kicker,.student-portal .project-banner .banner-kicker { color:#e5f5e9; }
+.student-portal .notification-empty-icon { color:#075b37; background:#e3f5e7; }
+.student-portal .student-profile-page .student-profile-form .btn { box-shadow:none; }
+.student-portal .student-profile-page .student-profile-form input:focus-visible { outline-color:#78bb73; border-color:#008a45; box-shadow:0 0 0 3px rgba(0,138,69,.12); }
+.student-portal .notification-bulk-button { box-shadow:0 5px 12px rgba(0,80,40,.15); }
+.student-portal .notification-icon.category-announcements,.student-portal .notification-icon.category-evaluation,.student-portal .notification-icon.category-project_updates,.student-portal .notification-icon.category-other { color:#075b37; background:#e3f5e7; }
+.student-portal .notification-details { color:#075b37; border-color:#c8e2ce; }
+.student-portal .notification-details:hover { background:#f1f9f3; border-color:#9fd2aa; }
+.student-portal .notification-page-button.is-active { color:#fff; background:#008a45; border-color:#008a45; box-shadow:0 3px 8px rgba(0,80,40,.16); }
+.student-portal .notification-page-size-form button { color:#075b37; background:#f1f9f3; border-color:#c8e2ce; }
+.student-portal .notification-page-size-form button:hover,.student-portal .notification-page-button:not(.is-disabled):not(.is-active):hover { color:#075b37; background:#e3f5e7; border-color:#8fc99e; }
+.student-portal .student-profile-page .student-profile-form .btn:focus-visible { outline-color:#78bb73; }
