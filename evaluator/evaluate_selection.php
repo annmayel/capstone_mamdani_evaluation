@@ -137,7 +137,7 @@ $email = trim((string) ($user['email'] ?? ''));
   <link rel="stylesheet" href="../assets/style.css?v=20261202-csucc">
   <link rel="stylesheet" href="evaluator-content.css?v=20261202">
   <link rel="stylesheet" href="evaluator-typography.css?v=20261202">
-  <link rel="stylesheet" href="evaluate_selection.css?v=20261127">
+  <link rel="stylesheet" href="evaluate_selection.css?v=20261202-selection">
 </head>
 <body class="evaluator-content-page">
 <div class="dashboard-layout evaluator-layout">
@@ -158,13 +158,13 @@ $email = trim((string) ($user['email'] ?? ''));
         <div class="selection-card-top"><div class="selection-card-icon proposal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2-2V8l-6-6Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></div><div class="selection-card-heading"><h2><?=$proposalHistorical ? 'Proposal Evaluation History' : 'Proposal Evaluation'?></h2><p>CEIT-T07A</p></div><span class="selection-status status-<?=esc(strtolower(str_replace(' ', '-', $proposalStatus)))?>"><?=esc($proposalStatus)?></span></div>
         <p class="selection-description"><?=$proposalHistorical ? 'Your submitted proposal score sheet is read-only and remains separate from Final Hearing evaluation.' : (!empty($project['proposal_assignment']) ? 'Evaluate the proposal manuscript and proposed project using the official CEIT-T07A score sheet.' : 'You are assigned to Final Hearing only; proposal scoring is not part of this assignment.')?></p>
         <dl class="selection-details"><div><dt>Rubric</dt><dd>CEIT-T07A Proposal Evaluation</dd></div><div><dt>Total points</dt><dd><?=esc((string) $proposalPoints)?> points</dd></div><div><dt>Panel status</dt><dd><?=esc($proposalPanelStatus)?></dd></div></dl>
-        <span class="selection-action"><?=$proposalReady ? '<span aria-hidden="true">&#128065;</span>' : '<span aria-hidden="true">&#128274;</span>'?> <?=esc($proposalAction)?></span>
+        <span class="selection-action"><?php if ($proposalReady): ?><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg><?php else: ?><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><?php endif; ?> <?=esc($proposalAction)?></span>
       <?php if ($proposalReady): ?></a><?php else: ?></article><?php endif; ?>
       <?php if ($finalReady): ?><a class="selection-card selection-card-final" href="<?= $finalSubmitted ? 'view_e3_evaluation.php' : 'evaluate_e3.php' ?>?project_id=<?=$projectId?>&amp;final_submission_id=<?=esc($finalSubmission['id'])?>"><?php else: ?><article class="selection-card selection-card-final is-locked" aria-disabled="true"><?php endif; ?>
         <div class="selection-card-top"><div class="selection-card-icon hearing-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19h16M6 16V8h12v8M9 8V5h6v3M9 12h.01M12 12h.01M15 12h.01"/></svg></div><div class="selection-card-heading"><h2>Final Hearing Evaluation</h2><p>CEIT-UR-E3</p></div><span class="selection-status status-<?=esc(strtolower(str_replace(' ', '-', $finalStatus)))?>"><?=esc($finalStatus)?></span></div>
         <p class="selection-description">Evaluate the capstone project using the official CEIT-UR-E3 final hearing rubric.</p>
         <dl class="selection-details"><div><dt>Rubric</dt><dd>CEIT-UR-E3 Final Hearing</dd></div><?php if ($finalPoints === 100): ?><div><dt>Total points</dt><dd>100 points</dd></div><?php endif; ?><div><dt>Status</dt><dd><?=esc($finalPanelStatus)?></dd></div></dl>
-        <span class="selection-action"><?=$finalReady ? '<span aria-hidden="true">&#128065;</span>' : '<span aria-hidden="true">&#128274;</span>'?> <?=esc($finalActionLabel)?></span>
+        <span class="selection-action"><?php if ($finalReady): ?><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg><?php else: ?><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><?php endif; ?> <?=esc($finalActionLabel)?></span>
       <?php if ($finalReady): ?></a><?php else: ?></article><?php endif; ?>
     </section>
   </main>
