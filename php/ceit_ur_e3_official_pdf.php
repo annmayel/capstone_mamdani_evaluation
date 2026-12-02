@@ -84,7 +84,6 @@ function ceit_ur_e3_official_pdf(array $record, array $comments): string
         [$page,$top,$bottom] = $slots[$index];
         $slotsByPage[$page][] = [$top,$bottom,$item[0],$item[1]];
     }
-    $stage = e3_stage_verdict_from_score($validation['total']);
     $individualVerdict = e3_verdict((float)$validation['total']);
     for ($page=1; $page<=4; ++$page) {
         $id = $pdf->importPage($page); $size = $pdf->getTemplateSize($id);
@@ -107,15 +106,6 @@ function ceit_ur_e3_official_pdf(array $record, array $comments): string
             ];
             $top = $verdictRows[$individualVerdict['label']];
             $pdf->SetLineWidth(0.7);$pdf->Line(63.5,$top+2,70.5,$top+9);$pdf->Line(70.5,$top+2,63.5,$top+9);
-        }
-        if ($page===4) {
-            $draw(58,170,'Evaluator raw rubric score: '.number_format($validation['total'],2,'.','').' / 100',470);
-            $draw(58,182,'Mamdani fuzzy output: '.number_format((float)$stage['fuzzy']['defuzz'],2,'.','').' / 100',470);
-            $draw(58,194,'Mamdani recommendation: '.$stage['label'],470);
-            $draw(58,206,'Evaluator score-band verdict: '.$individualVerdict['label'].' ('.$individualVerdict['range'].')',470);
-            $draw(58,218,'IT Chairperson official panel verdict: '.(string)($record['published_official_verdict']??'Pending confirmation'),470);
-            $subtotals=[];foreach($criteria as $criterion){$category=$criterion['category'];$subtotals[$category]=($subtotals[$category]??0)+(float)$validation['scores'][$criterion['key']];}
-            $y=240;foreach($subtotals as $category=>$subtotal){$draw(58,$y,$category.': '.number_format($subtotal,2,'.',''),470);$y+=13;}
         }
         foreach ($slotsByPage[$page] ?? [] as [$top,$bottom,$code,$comment]) {
             if ($pdf->GetStringWidth($encode($code))>62) {
