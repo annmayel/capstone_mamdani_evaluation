@@ -39,18 +39,9 @@
 .e3-workspace .e3-panel-compact dt, .e3-workspace .e3-project-compact dt { color: #516c6c; font-size: 10px; font-weight: 700; }
 .e3-workspace .e3-panel-compact dd, .e3-workspace .e3-project-compact dd { margin: 2px 0 0; color: #203f40; font-size: 11px; overflow-wrap: anywhere; }
 .e3-workspace .e3-project-compact .proposal-project-meta { margin: 7px 0 0; }
-.e3-workspace .e3-verdict-state.is-passed { background: #e8f5ee; border-color: #83bea0; color: #126037; }
-.e3-workspace .e3-verdict-state.is-failed { background: #fff0ef; border-color: #e6a4a0; color: #a52b27; }
-.e3-workspace .e3-verdict-state.is-pending { background: #fff7e6; border-color: #e8cc89; color: #8a5700; }
 .e3-workspace .e3-recommendation.is-passed > strong { background: #e8f5ee; color: #126037; }
 .e3-workspace .e3-recommendation.is-failed > strong { background: #fff0ef; color: #a52b27; }
 .e3-workspace .e3-recommendation.is-pending > strong { background: #fff7e6; color: #8a5700; }
-.e3-workspace .e3-verdict-state strong { color: inherit; }
-.e3-workspace .e3-verdict-state .proposal-verdict-mark { background: transparent; color: inherit; }
-.e3-workspace .e3-verdict-state svg { display: none; }
-.e3-workspace .e3-verdict-state.is-passed .e3-icon-passed,
-.e3-workspace .e3-verdict-state.is-failed .e3-icon-failed,
-.e3-workspace .e3-verdict-state.is-pending .e3-icon-pending { display: block; }
 .e3-workspace .e3-official-verdict.is-pending { color: #8a5700; }
 .e3-workspace .e3-official-verdict.is-passed { color: #126037; }
 .e3-workspace .e3-official-verdict.is-failed { color: #a52b27; }
@@ -67,7 +58,10 @@
 
 /* Read-only official CEIT-UR-E3 classification reference. */
 .e3-workspace .e3-classification-list{display:grid;gap:8px;margin:12px 0}
-.e3-workspace .e3-classification-option{align-items:start;padding:10px;min-width:0}
+.e3-workspace .e3-classification-option{display:flex;align-items:flex-start;gap:9px;padding:10px;min-width:0}
+.e3-workspace .e3-classification-option.is-recommended{background:#eaf7ed;border-color:#83bea0}
+.e3-workspace .e3-classification-check{display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:#087a43;color:#fff}
+.e3-workspace .e3-classification-check svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .e3-workspace .e3-classification-option strong,.e3-workspace .e3-classification-option small{overflow-wrap:anywhere}
 .e3-workspace .e3-classification-option small{font-size:10px;line-height:1.45}
 .e3-workspace .e3-classification-option .e3-confirmed-band{color:#08733e;font-weight:700}

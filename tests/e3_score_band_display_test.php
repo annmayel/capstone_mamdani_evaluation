@@ -35,4 +35,10 @@ foreach ([
 foreach (['$classificationBands=array_map', '$officialScoreBand=e3_verdict($officialScore)', 'e3-classification-list', 'Band for Chairperson-confirmed score', 'Pending Confirmation', 'Successful research or project.', 'Certified on CEIT-UR-E5.'] as $marker) {
     if (!str_contains($page, $marker)) throw new RuntimeException('E3 classification reference is missing '.$marker.'.');
 }
+if (str_contains($page, 'id="e3-verdict-state"') || str_contains($page, "esc((string)(\$index+1))")) {
+    throw new RuntimeException('E3 classifications must not display a duplicate verdict banner or numbered markers.');
+}
+if (!str_contains($page, '<?php if($isOfficialBand):?><span class="e3-classification-check"')) {
+    throw new RuntimeException('The classification checkmark must only appear on the confirmed band.');
+}
 echo "e3_score_band_display: ok\n";
