@@ -13,7 +13,7 @@ $render=static function($existing)use($template,$projectId,$finalSubmission,$sub
     ob_start();try{eval('?>'.$template);return (string)ob_get_contents();}finally{ob_end_clean();}
 };
 $html=$render(['status'=>'submitted']);
-foreach(['Download Score Sheet (PDF)','Print Score Sheet','View Previously Submitted Score Sheet'] as $label)if(!str_contains($html,$label))throw new RuntimeException('Submitted action missing: '.$label);
+foreach(['Download E3 Score Sheet (PDF)','Print E3 Score Sheet','View Previously Submitted E3'] as $label)if(!str_contains($html,$label))throw new RuntimeException('Submitted action missing: '.$label);
 if(substr_count($html,'project_id=123&amp;final_submission_id=456')!==3||substr_count($html,'download=1')!==1)throw new RuntimeException('PDF actions do not use the selected project and submission.');
 foreach([null,['status'=>'draft']] as $evaluation)if(str_contains($render($evaluation),'download_e3_score_sheet.php'))throw new RuntimeException('Unsubmitted evaluation exposes a score sheet action.');
 echo "e3_submitted_action_visibility: ok\n";
