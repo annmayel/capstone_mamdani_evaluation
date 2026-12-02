@@ -5,6 +5,19 @@
 .assignment-page .assignment-count strong { color:#006a3f; }
 .assignment-page .assignment-form { gap:14px; }
 .assignment-page .assignment-card { box-shadow:0 4px 16px rgba(0,62,35,.045); }
+.assignment-page .stage-card { display:grid; grid-template-columns:minmax(220px, .8fr) minmax(0, 2fr); align-items:center; gap:18px; padding:18px 20px; margin-bottom:14px; }
+.assignment-page .stage-hint { margin:4px 0 0; color:#50695d; font-size:12px; }
+.assignment-page .stage-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.assignment-page .stage-option.assignment-edit { display:flex; align-items:center; gap:12px; min-width:0; padding:12px; white-space:normal; color:#17382b; border:1px solid #d7e5dc; }
+.assignment-page .stage-option.is-selected { background:#eaf9ed; border-color:#12864c; }
+.assignment-page .stage-icon { display:grid; place-items:center; width:40px; height:40px; flex:0 0 40px; border-radius:11px; background:#e4f5e9; color:#087449; }
+.assignment-page .stage-icon svg { width:23px; height:23px; }
+.assignment-page .stage-option strong,.assignment-page .stage-option small { display:block; }
+.assignment-page .stage-option small { color:#50695d; margin-top:3px; font-size:11px; }
+.assignment-page .stage-indicator { margin-left:auto; color:#087449; font-size:19px; }
+.assignment-page .assignment-stage-badge { display:inline-block; border-radius:999px; background:#e4f5e9; color:#075c38; padding:5px 9px; font-size:11px; font-weight:700; white-space:nowrap; }
+.assignment-page .assignment-stage-badge.is-final { background:#e9edfa; color:#3e4b91; }
+@media(max-width:800px){.assignment-page .stage-card { grid-template-columns:minmax(0,1fr); }.assignment-page .stage-options { grid-template-columns:minmax(0,1fr); }}
 .assignment-page .project-card,.assignment-page .evaluator-card { padding:20px; }
 .assignment-page .step-heading { display:flex; align-items:center; gap:11px; }
 .assignment-page .step-number { display:grid; place-items:center; flex:0 0 32px; width:32px; height:32px; border-radius:50%; background:#00834d; color:white; font-size:14px; font-weight:700; }

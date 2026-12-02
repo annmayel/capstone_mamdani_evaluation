@@ -7,7 +7,20 @@ require_dean_access();
 $message = '';
 $selectedProjectId = (int) ($_GET['project_id'] ?? 0);
 $selectedFinalSubmissionId = (int) ($_GET['final_submission_id'] ?? 0);
-$selectedStage = $selectedFinalSubmissionId > 0 ? 'final' : 'proposal';
+$selectedStage = $selectedFinalSubmissionId > 0 || ($_GET['stage'] ?? '') === 'final' ? 'final' : 'proposal';
+// Project selection for Final Hearing resolves to the latest final submission.
+// Explicit submission links, including historical ones, retain their exact ID.
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && $selectedStage === 'final' && $selectedProjectId > 0 && $selectedFinalSubmissionId === 0) {
+    $latestStmt = $pdo->prepare("SELECT id FROM student_submissions WHERE project_id = ? AND stage = 'final' ORDER BY id DESC LIMIT 1");
+    $latestStmt->execute([$selectedProjectId]);
+    $latestId = (int) $latestStmt->fetchColumn();
+    if ($latestId > 0) {
+        $query = ['stage' => 'final', 'project_id' => $selectedProjectId, 'final_submission_id' => $latestId];
+        if (($_GET['embedded'] ?? '') === '1') $query['embedded'] = '1';
+        header('Location: assign_evaluators.php?' . http_build_query($query));
+        exit;
+    }
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_check($_POST['csrf'] ?? '')) {
         die('CSRF validation failed');
@@ -144,12 +157,14 @@ foreach ($rows as $row) {
     $assignmentMap[$row['project_id']][] = (int) $row['evaluator_id'];
 }
 $finalAssignmentMap = [];
+$finalContexts = [];
 $selectedFinalSubmission = null;
 if (final_defense_assignment_schema_available($pdo)) {
-    $finalRows = $pdo->query('SELECT project_id, final_submission_id, evaluator_id FROM final_defense_evaluator_assignments ORDER BY project_id, final_submission_id, evaluator_id')->fetchAll(PDO::FETCH_ASSOC);
+    $finalRows = $pdo->query("SELECT a.project_id, a.final_submission_id, a.evaluator_id FROM final_defense_evaluator_assignments a INNER JOIN student_submissions s ON s.id=a.final_submission_id AND s.project_id=a.project_id AND s.stage='final' ORDER BY a.project_id, a.final_submission_id, a.evaluator_id")->fetchAll(PDO::FETCH_ASSOC);
     foreach ($finalRows as $row) {
         $finalAssignmentMap[(int) $row['final_submission_id']][] = (int) $row['evaluator_id'];
     }
+    $finalContexts = $pdo->query("SELECT DISTINCT s.id, s.project_id, s.original_filename, p.title, p.code, p.group_name FROM final_defense_evaluator_assignments a INNER JOIN student_submissions s ON s.id=a.final_submission_id AND s.project_id=a.project_id AND s.stage='final' INNER JOIN projects p ON p.id=s.project_id ORDER BY s.id DESC")->fetchAll(PDO::FETCH_ASSOC);
 }
 if ($selectedStage === 'final') {
     $finalContextStmt = $pdo->prepare("SELECT s.id, s.project_id, s.original_filename, p.title FROM student_submissions s INNER JOIN projects p ON p.id = s.project_id WHERE s.id = ? AND s.project_id = ? AND s.stage = 'final' LIMIT 1");
@@ -475,7 +490,7 @@ if ($selectedStage === 'final') {
       }
     }
   </style>
-<link rel="stylesheet" href="assign-evaluators.css?v=20261202"><script defer src="assign-evaluators.js?v=20261202"></script>
+<link rel="stylesheet" href="assign-evaluators.css?v=20261202-2"><script defer src="assign-evaluators.js?v=20261202"></script>
 <link rel="icon" type="image/png" href="../favicon.png?v=20261016">
 </head>
 <body class="dean-module-page dean-assignment-page">
@@ -483,23 +498,34 @@ if ($selectedStage === 'final') {
     <header class="assignment-header">
       <div>
         <p class="assignment-kicker">Dean workspace</p>
-        <h1><?=$selectedFinalSubmission ? 'Assign Final Hearing Evaluators' : 'Assign Evaluators'?></h1>
-        <p><?=$selectedFinalSubmission ? 'Assign evaluators to this specific Final Defense submission. Proposal assignments are not reused automatically.' : 'Pair each capstone project with the faculty members responsible for its proposal review.'?></p>
+        <h1><?=$selectedStage === 'final' ? 'Assign Final Hearing Evaluators' : 'Assign Evaluators'?></h1>
+        <p>Pair each capstone project with the faculty members responsible for its evaluation.</p>
       </div>
       <div class="assignment-count"><strong><?=count($projects)?></strong>projects available</div>
     </header>
     <?php if ($message): ?><div class="assignment-alert"><?=esc($message)?></div><?php endif; ?>
 
+      <section class="assignment-card stage-card" aria-labelledby="stage-heading">
+        <div class="step-heading"><span class="step-number" aria-hidden="true">1</span><div><h2 class="section-label" id="stage-heading">Evaluation Stage</h2><p class="stage-hint">Select the evaluation stage you want to manage.</p></div></div>
+        <nav class="stage-options" aria-label="Evaluation stage">
+          <?php foreach (['proposal' => ['Proposal Evaluation', 'Assign evaluators for project proposals.'], 'final' => ['Final Hearing Evaluation', 'Assign evaluators for final defense.']] as $stageValue => $stageText): $stageQuery = ['stage' => $stageValue]; if ($selectedProjectId > 0) $stageQuery['project_id'] = $selectedProjectId; if ($stageValue === 'final' && $selectedStage === 'final' && $selectedFinalSubmissionId > 0) $stageQuery['final_submission_id'] = $selectedFinalSubmissionId; if (($_GET['embedded'] ?? '') === '1') $stageQuery['embedded'] = '1'; ?>
+          <a class="stage-option assignment-edit <?=$selectedStage === $stageValue ? 'is-selected' : ''?>" href="assign_evaluators.php?<?=esc(http_build_query($stageQuery))?>" <?=$selectedStage === $stageValue ? 'aria-current="page"' : ''?>><span class="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><?php if ($stageValue === 'proposal'): ?><path d="M14 2H6v20h12V8zM14 2v6h4M9 13h6M9 17h6"/><?php else: ?><path d="M3 4h18v12H3zM12 16v5M8 21h8M7 12l3-3 3 2 4-4"/><?php endif; ?></svg></span><span><strong><?=esc($stageText[0])?></strong><small><?=esc($stageText[1])?></small></span><span class="stage-indicator" aria-hidden="true"><?=$selectedStage === $stageValue ? '✓' : '○'?></span></a>
+          <?php endforeach; ?>
+        </nav>
+      </section>
       <section class="assignment-card project-card">
-        <div class="step-heading"><span class="step-number" aria-hidden="true">1</span><div><?php if ($selectedFinalSubmission || $selectedProject): ?><span class="section-label">Selected Project</span><?php else: ?><label class="section-label" for="project-select">Select Project</label><?php endif; ?></div></div>
+        <div class="step-heading"><span class="step-number" aria-hidden="true">2</span><div><?php if ($selectedFinalSubmission || $selectedProject): ?><span class="section-label">Selected Project</span><?php else: ?><label class="section-label" for="project-select">Select Project</label><?php endif; ?></div></div>
         <?php if ($selectedFinalSubmission): ?>
           <p class="section-hint"><strong><?=esc($selectedFinalSubmission['title'])?></strong><br>Final Defense submission: <?=esc($selectedFinalSubmission['original_filename'])?></p>
+          <a class="assignment-edit assignment-change-project" href="assign_evaluators.php?<?=esc(http_build_query(array_filter(['stage' => 'final', 'embedded' => (($_GET['embedded'] ?? '') === '1' ? '1' : null)])))?>">Change project</a>
         <?php elseif ($selectedProject): ?>
           <p class="section-hint">Loaded project: <strong><?=esc($selectedProject['title'])?></strong></p>
-          <a class="assignment-edit assignment-change-project" href="assign_evaluators.php<?=($_GET['embedded'] ?? '') === '1' ? '?embedded=1' : ''?>">Change project</a>
+          <?php if ($selectedStage === 'final'): ?><p class="section-hint"><?= $selectedFinalSubmissionId > 0 ? 'The selected Final Hearing submission is unavailable for this project. Saving is disabled.' : 'No Final Hearing submission is available for this project. Saving is disabled.' ?></p><?php endif; ?>
+          <a class="assignment-edit assignment-change-project" href="assign_evaluators.php?<?=esc(http_build_query(array_filter(['stage' => $selectedStage, 'embedded' => (($_GET['embedded'] ?? '') === '1' ? '1' : null)])))?>">Change project</a>
         <?php else: ?>
-          <p class="section-hint">Choose a project to see and update its proposal evaluator panel.</p>
+          <p class="section-hint">Choose a project for the selected evaluation stage.</p>
           <form method="get" class="project-load-form" id="project-load-form">
+          <input type="hidden" name="stage" value="<?=esc($selectedStage)?>">
           <?php if (($_GET['embedded'] ?? '') === '1'): ?><input type="hidden" name="embedded" value="1"><?php endif; ?>
           <select class="project-select" id="project-select" name="project_id" required>
             <option value="">Select a project</option>
@@ -514,14 +540,14 @@ if ($selectedStage === 'final') {
 
     <form method="post" class="assignment-form">
       <input type="hidden" name="csrf" value="<?=csrf_token()?>">
-      <input type="hidden" name="assignment_stage" value="<?=esc($selectedFinalSubmission ? 'final' : 'proposal')?>">
+      <input type="hidden" name="assignment_stage" value="<?=esc($selectedStage)?>">
       <input type="hidden" name="project_id" value="<?=esc($selectedFinalSubmission['project_id'] ?? $selectedProjectId)?>">
       <?php if ($selectedFinalSubmission): ?><input type="hidden" name="final_submission_id" value="<?=esc($selectedFinalSubmission['id'])?>"><?php endif; ?>
       <section class="assignment-card evaluator-card">
-        <div class="evaluator-heading"><div><div class="step-heading"><span class="step-number" aria-hidden="true">2</span><h2 class="section-label">Select Evaluator(s)</h2></div><p class="section-hint">Evaluator panel for <strong><?=esc($selectedFinalSubmission['title'] ?? $selectedProject['title'] ?? 'no project loaded')?></strong>. Saving adds or updates selected assignments; unchecking does not remove an existing assignment.</p></div><label class="evaluator-search" hidden><span>Search evaluators</span><input type="search" id="evaluator-search" placeholder="Search name or email" autocomplete="off"></label></div>
+        <div class="evaluator-heading"><div><div class="step-heading"><span class="step-number" aria-hidden="true">3</span><h2 class="section-label">Select Evaluator(s)</h2></div><p class="section-hint"><?= $selectedStage === 'final' ? 'Final Hearing' : 'Proposal' ?> panel for <strong><?=esc($selectedFinalSubmission['title'] ?? $selectedProject['title'] ?? 'no project loaded')?></strong>. Saving adds or updates selected assignments; unchecking does not remove an existing assignment.</p></div><label class="evaluator-search" hidden><span>Search evaluators</span><input type="search" id="evaluator-search" placeholder="Search name or email" autocomplete="off"></label></div>
         <div class="evaluator-grid">
           <?php foreach ($evaluators as $e): ?>
-            <?php $isAssigned = in_array((int) $e['id'], $selectedFinalSubmission ? ($finalAssignmentMap[(int) $selectedFinalSubmission['id']] ?? []) : ($assignmentMap[$selectedProjectId] ?? []), true); ?>
+            <?php $isAssigned = in_array((int) $e['id'], $selectedStage === 'final' ? ($finalAssignmentMap[(int) ($selectedFinalSubmission['id'] ?? 0)] ?? []) : ($assignmentMap[$selectedProjectId] ?? []), true); ?>
             <label class="evaluator-option" data-evaluator-option>
               <input type="checkbox" name="evaluators[]" value="<?=esc($e['id'])?>" <?=$isAssigned ? 'checked' : ''?>>
               <span class="evaluator-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
@@ -544,24 +570,26 @@ if ($selectedStage === 'final') {
 
     <section class="current-assignments">
       <div class="current-heading">
-        <h2><?=$selectedFinalSubmission ? 'Final Hearing assignments' : 'Current assignments'?></h2>
-        <span><?=$selectedFinalSubmission ? 'Final submission #' . esc($selectedFinalSubmission['id']) . ' · ' . esc($selectedFinalSubmission['original_filename']) : 'Live evaluator coverage by project'?></span>
+        <h2>Current Assignments</h2>
+        <span>Proposal panels and submission-specific Final Hearing panels</span>
       </div>
       <div class="assignment-table-wrap">
       <table class="assignment-table">
         <thead>
           <tr>
             <th>Project</th>
+            <th>Evaluation Stage</th>
             <th>Assigned Evaluators</th>
             <th>Actions</th>
           </tr>
         </thead>
         <tbody>
-          <?php if ($selectedFinalSubmission): ?>
+          <?php foreach ($finalContexts as $finalContext): ?>
             <tr>
-              <td class="project-title"><?=esc($selectedFinalSubmission['title'])?><small style="display:block;margin-top:4px;color:var(--assignment-muted);">Final Defense · <?=esc($selectedFinalSubmission['original_filename'])?></small></td>
+              <td class="project-title"><?=esc($finalContext['title'])?><small class="project-meta">Final submission #<?=esc($finalContext['id'])?> · <?=esc($finalContext['original_filename'])?></small></td>
+              <td><span class="assignment-stage-badge is-final">Final Hearing</span></td>
               <td>
-                <?php $assignedFinalEvaluators = $finalAssignmentMap[(int) $selectedFinalSubmission['id']] ?? []; ?>
+                <?php $assignedFinalEvaluators = $finalAssignmentMap[(int) $finalContext['id']] ?? []; ?>
                 <?php if ($assignedFinalEvaluators): ?>
                   <?php foreach ($assignedFinalEvaluators as $evaluatorId): ?>
                     <?php
@@ -576,11 +604,12 @@ if ($selectedStage === 'final') {
                   <span class="no-assignment">No Final Hearing evaluator assigned</span>
                 <?php endif; ?>
               </td>
-              <td><a class="assignment-edit" href="assign_evaluators.php?project_id=<?=esc($selectedFinalSubmission['project_id'])?>&amp;final_submission_id=<?=esc($selectedFinalSubmission['id'])?>">Edit Assignment</a></td>
+              <td><a class="assignment-edit" href="assign_evaluators.php?project_id=<?=esc($finalContext['project_id'])?>&amp;final_submission_id=<?=esc($finalContext['id'])?><?=($_GET['embedded'] ?? '') === '1' ? '&amp;embedded=1' : ''?>">Edit Assignment</a></td>
             </tr>
-          <?php else: foreach ($projects as $project): ?>
+          <?php endforeach; foreach ($projects as $project): ?>
             <tr>
               <td class="project-title"><?=esc($project['title'])?><small class="project-meta">Code: <?=esc($project['code'] ?? 'Not set')?> · Group: <?=esc($project['group_name'] ?: 'Not set')?></small></td>
+              <td><span class="assignment-stage-badge">Proposal</span></td>
               <td>
                 <?php if (isset($assignmentMap[$project['id']])): ?>
                   <?php foreach ($assignmentMap[$project['id']] as $evaluatorId): ?>
@@ -600,9 +629,9 @@ if ($selectedStage === 'final') {
                   <span class="no-assignment">No evaluator assigned</span>
                 <?php endif; ?>
               </td>
-              <td><a class="assignment-edit" href="assign_evaluators.php?project_id=<?=esc($project['id'])?>">Edit Assignment</a></td>
+              <td><a class="assignment-edit" href="assign_evaluators.php?project_id=<?=esc($project['id'])?>&amp;stage=proposal<?=($_GET['embedded'] ?? '') === '1' ? '&amp;embedded=1' : ''?>">Edit Assignment</a></td>
             </tr>
-          <?php endforeach; endif; ?>
+          <?php endforeach; ?>
         </tbody>
       </table>
       </div>
