@@ -52,7 +52,7 @@ try {
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Capstone Submissions</title>
   <link rel="stylesheet" href="../assets/style.css?v=20261202-csucc">
-  <link rel="stylesheet" href="submissions.css?v=20261202">
+  <link rel="stylesheet" href="submissions.css?v=20261202-2">
   <link rel="icon" type="image/png" href="../favicon.png?v=20261016">
   <script defer src="../assets/dean-table.js"></script><script defer src="submissions.js?v=20261202"></script>
 </head>
