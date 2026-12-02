@@ -161,8 +161,8 @@ function e3_submit_evaluation(
     array $scores,
     float $total,
     ?string $remarks,
-    ?string $revisions,
-    string $historyRating
+    string $historyRating,
+    array $criterionComments
 ): int {
     $criteria = e3_criteria();
     foreach ($criteria as $criterion) {
@@ -173,10 +173,11 @@ function e3_submit_evaluation(
 
     $pdo->beginTransaction();
     try {
+        $lockSuffix = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? ' FOR UPDATE' : '';
         $existingStmt = $pdo->prepare(
             'SELECT id, status FROM e3_evaluations
              WHERE project_id=? AND evaluator_id=? AND final_submission_id=?
-             ORDER BY id DESC LIMIT 1'
+             ORDER BY id DESC LIMIT 1' . $lockSuffix
         );
         $existingStmt->execute([$projectId, $evaluatorId, $finalSubmissionId]);
         $existing = $existingStmt->fetch(PDO::FETCH_ASSOC) ?: null;
@@ -194,21 +195,28 @@ function e3_submit_evaluation(
                 'UPDATE e3_evaluations SET
                  fr1_1=?,fr1_2=?,fr1_3=?,fr1_4=?,arc2_1=?,arc2_2=?,arc2_3=?,
                  dp3_1=?,dp3_2=?,pmd4_1=?,pmd4_2=?,pmd4_3=?,
-                 total_score=?,remarks=?,revisions=?,status=?,submitted_at=? WHERE id=?'
+                 total_score=?,remarks=?,status=?,submitted_at=? WHERE id=? AND status=?'
             );
-            $update->execute(array_merge($values, [$total, $remarks, $revisions, 'submitted', $submittedAt, (int) $existing['id']]));
+            $update->execute(array_merge($values, [$total, $remarks, 'draft', null, (int) $existing['id'], 'draft']));
+            if ($update->rowCount() !== 1 && $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'mysql') throw new LogicException('Evaluation is no longer a draft.');
             $evaluationId = (int) $existing['id'];
         } else {
             $insert = $pdo->prepare(
                 'INSERT INTO e3_evaluations(
                  project_id,evaluator_id,final_submission_id,
                  fr1_1,fr1_2,fr1_3,fr1_4,arc2_1,arc2_2,arc2_3,dp3_1,dp3_2,pmd4_1,pmd4_2,pmd4_3,
-                 total_score,remarks,revisions,status,submitted_at
-                ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+                 total_score,remarks,status,submitted_at
+                ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
             );
-            $insert->execute(array_merge([$projectId, $evaluatorId, $finalSubmissionId], $values, [$total, $remarks, $revisions, 'submitted', $submittedAt]));
+            $insert->execute(array_merge([$projectId, $evaluatorId, $finalSubmissionId], $values, [$total, $remarks, 'draft', null]));
             $evaluationId = (int) $pdo->lastInsertId();
         }
+
+        require_once __DIR__ . '/e3_criterion_comments.php';
+        e3_criterion_comments_save($pdo, $evaluationId, $evaluatorId, $criterionComments);
+        $transition = $pdo->prepare('UPDATE e3_evaluations SET status=?, submitted_at=? WHERE id=? AND project_id=? AND evaluator_id=? AND final_submission_id=? AND status=?');
+        $transition->execute(['submitted', $submittedAt, $evaluationId, $projectId, $evaluatorId, $finalSubmissionId, 'draft']);
+        if ($transition->rowCount() !== 1) throw new LogicException('Evaluation is no longer a draft.');
 
         $assignment = $pdo->prepare(
             'UPDATE final_defense_evaluator_assignments SET status=?

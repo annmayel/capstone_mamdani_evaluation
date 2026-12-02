@@ -1,0 +1,37 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/../php/e3_criterion_comments.php';
+
+$pdo = new PDO('sqlite::memory:');
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$pdo->exec('PRAGMA foreign_keys=ON');
+$pdo->exec('CREATE TABLE e3_evaluations (id INTEGER PRIMARY KEY, project_id INTEGER NOT NULL, evaluator_id INTEGER NOT NULL, final_submission_id INTEGER NOT NULL, status TEXT NOT NULL, revisions TEXT)');
+$pdo->exec('CREATE TABLE student_submissions (id INTEGER PRIMARY KEY, project_id INTEGER NOT NULL, stage TEXT NOT NULL)');
+$pdo->exec('CREATE TABLE final_defense_evaluator_assignments (project_id INTEGER NOT NULL, final_submission_id INTEGER NOT NULL, evaluator_id INTEGER NOT NULL)');
+$pdo->exec('CREATE TABLE e3_criterion_comments (id INTEGER PRIMARY KEY, evaluation_id INTEGER NOT NULL REFERENCES e3_evaluations(id), evaluator_id INTEGER NOT NULL, item_code TEXT NOT NULL, comment TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(evaluation_id,item_code))');
+$pdo->exec("INSERT INTO student_submissions VALUES (10,1,'final'),(20,2,'final'),(30,3,'proposal')");
+$pdo->exec("INSERT INTO e3_evaluations VALUES (1,1,101,10,'draft','legacy FR1.1 — do not modify'),(2,1,102,10,'draft','other legacy'),(3,2,101,20,'draft',''),(4,3,101,30,'draft',''),(5,2,102,20,'draft','')");
+$pdo->exec('INSERT INTO final_defense_evaluator_assignments VALUES (1,10,101),(1,10,102),(2,20,101),(3,30,101)');
+$all = [];
+foreach (e3_criteria() as $code => $criterion) $all[$code] = "  $code\r\nFR1.2 — not a second item\n" . str_repeat('long feedback ', 7000) . " \n";
+e3_criterion_comments_save($pdo, 1, 101, $all);
+if (e3_criterion_comments_get($pdo, 1, 101) !== $all) throw new RuntimeException('All-item multiline round trip failed.');
+e3_criterion_comments_save($pdo, 2, 102, ['FR1.1' => 'Second evaluator']);
+e3_criterion_comments_save($pdo, 3, 101, ['FR1.1' => 'Different evaluation']);
+if (e3_criterion_comments_get($pdo, 2, 102) !== ['FR1.1' => 'Second evaluator'] || e3_criterion_comments_get($pdo, 3, 101) !== ['FR1.1' => 'Different evaluation']) throw new RuntimeException('Evaluation isolation failed.');
+e3_criterion_comments_save($pdo, 2, 102, ['FR1.1' => "A\nFR1.2 — B"]);
+e3_criterion_comments_save($pdo, 3, 101, ['FR1.1' => 'A', 'FR1.2' => 'B']);
+if (e3_criterion_comments_get($pdo, 2, 102) !== ['FR1.1' => "A\nFR1.2 — B"] || e3_criterion_comments_get($pdo, 3, 101) !== ['FR1.1' => 'A', 'FR1.2' => 'B']) throw new RuntimeException('Previously colliding comments were confused.');
+$throws = static function (callable $action): void { try { $action(); } catch (RuntimeException | InvalidArgumentException | LogicException $error) { return; } throw new RuntimeException('Expected rejection.'); };
+$throws(fn() => e3_criterion_comments_get($pdo, 1, 102));
+$throws(fn() => e3_criterion_comments_save($pdo, 1, 102, ['FR1.1' => 'not mine']));
+$throws(fn() => e3_criterion_comments_save($pdo, 1, 101, ['INVALID' => 'bad']));
+$throws(fn() => e3_criterion_comments_get($pdo, 4, 101));
+$throws(fn() => e3_criterion_comments_get($pdo, 5, 102));
+e3_criterion_comments_save($pdo, 1, 101, ['FR1.1' => '']);
+if (e3_criterion_comments_get($pdo, 1, 101)['FR1.1'] !== '') throw new RuntimeException('Empty update failed.');
+$pdo->exec("UPDATE e3_evaluations SET status='submitted' WHERE id=1");
+$throws(fn() => e3_criterion_comments_save($pdo, 1, 101, ['FR1.1' => 'changed']));
+if (e3_criterion_comments_get($pdo, 1, 101)['FR1.2'] !== $all['FR1.2']) throw new RuntimeException('Submitted read failed.');
+if ($pdo->query('SELECT revisions FROM e3_evaluations WHERE id=1')->fetchColumn() !== 'legacy FR1.1 — do not modify') throw new RuntimeException('Legacy text changed.');
+echo "e3_criterion_comments: ok\n";

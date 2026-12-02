@@ -39,6 +39,9 @@ $pdo->exec("CREATE TABLE final_defense_evaluator_assignments (
     status TEXT NOT NULL,
     UNIQUE(final_submission_id, evaluator_id)
 )");
+$pdo->exec('CREATE TABLE student_submissions (id INTEGER PRIMARY KEY, project_id INTEGER NOT NULL, stage TEXT NOT NULL)');
+$pdo->exec('CREATE TABLE e3_criterion_comments (id INTEGER PRIMARY KEY, evaluation_id INTEGER NOT NULL, evaluator_id INTEGER NOT NULL, item_code TEXT NOT NULL, comment TEXT NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(evaluation_id,item_code))');
+$pdo->exec("INSERT INTO student_submissions VALUES (21,8,'final')");
 $pdo->exec("CREATE TABLE evaluation_history (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     project_id INTEGER NOT NULL,
@@ -60,10 +63,11 @@ $total = array_sum($scores);
 // This reproduces the Railway failure: E3 insert succeeds, but the legacy
 // history enum rejects 'e3', so the whole transaction must roll back.
 try {
-    e3_submit_evaluation($pdo, 8, 42, 21, $scores, $total, 'Ready', 'Approved', 'Passed');
+    e3_submit_evaluation($pdo, 8, 42, 21, $scores, $total, 'Ready', 'Passed', ['FR1.1' => " A\nFR1.2 — B "]);
     throw new RuntimeException('Legacy E3 history schema unexpectedly accepted an E3 submission.');
 } catch (PDOException $expected) {
     if ((int) $pdo->query('SELECT COUNT(*) FROM e3_evaluations')->fetchColumn() !== 0
+        || (int) $pdo->query('SELECT COUNT(*) FROM e3_criterion_comments')->fetchColumn() !== 0
         || (string) $pdo->query('SELECT status FROM final_defense_evaluator_assignments')->fetchColumn() !== 'assigned') {
         throw new RuntimeException('A failed E3 history insert must roll back the exact submission and assignment update.');
     }
@@ -81,7 +85,8 @@ $pdo->exec("CREATE TABLE evaluation_history (
     overall_rating TEXT
 )");
 
-$evaluationId = e3_submit_evaluation($pdo, 8, 42, 21, $scores, $total, 'Ready', 'Approved', 'Passed');
+$evaluationId = e3_submit_evaluation($pdo, 8, 42, 21, $scores, $total, 'Ready', 'Passed', ['FR1.1' => " A\nFR1.2 — B "]);
+if ($pdo->query('SELECT comment FROM e3_criterion_comments')->fetchColumn() !== " A\nFR1.2 — B ") throw new RuntimeException('Criterion comment was not saved exactly.');
 $saved = $pdo->query('SELECT project_id, evaluator_id, final_submission_id, status FROM e3_evaluations WHERE id = ' . (int) $evaluationId)->fetch(PDO::FETCH_ASSOC);
 if (!$saved || $saved['project_id'] != 8 || $saved['evaluator_id'] != 42 || $saved['final_submission_id'] != 21 || $saved['status'] !== 'submitted') {
     throw new RuntimeException('E3 save did not retain the exact project, evaluator, and Final Defense submission IDs.');
@@ -96,13 +101,13 @@ if ($panel['evaluator_count'] !== 1 || $panel['calculated_score'] !== 100.0) {
 }
 
 try {
-    e3_submit_evaluation($pdo, 8, 42, 21, $scores, $total, null, null, 'Passed');
+    e3_submit_evaluation($pdo, 8, 42, 21, $scores, $total, null, 'Passed', []);
     throw new RuntimeException('Duplicate submitted E3 evaluation was not prevented.');
 } catch (LogicException $expected) {
 }
 
 try {
-    e3_submit_evaluation($pdo, 8, 99, 21, $scores, $total, null, null, 'Passed');
+    e3_submit_evaluation($pdo, 8, 99, 21, $scores, $total, null, 'Passed', []);
     throw new RuntimeException('Unauthorized evaluator E3 save was not prevented.');
 } catch (RuntimeException $expected) {
     if ((int) $pdo->query('SELECT COUNT(*) FROM e3_evaluations WHERE evaluator_id = 99')->fetchColumn() !== 0) {
