@@ -8,6 +8,17 @@ if($start===false)throw new RuntimeException('Submitted action condition missing
 if(!preg_match('~</div>\s*</div>\s*<\?php endif;\?>~', $source, $end, PREG_OFFSET_CAPTURE, $start))throw new RuntimeException('Submitted action block is incomplete.');
 $template=substr($source,$start,$end[0][1]+strlen($end[0][0])-$start);
 function esc($value): string{return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8');}
+$headerStart=strpos($source,'<header class="main-header e3-header proposal-page-header">');
+$headerEnd=$headerStart===false?false:strpos($source,'</header>',$headerStart);
+if($headerStart===false||$headerEnd===false)throw new RuntimeException('E3 header missing.');
+$header=substr($source,$headerStart,$headerEnd+strlen('</header>')-$headerStart);
+$renderHeader=static function(bool $submittedViewRequested)use($header):string{
+    $isSummary=false;$finalSubmission=['id'=>456,'original_filename'=>'final.pdf'];
+    ob_start();try{eval('?>'.$header);return (string)ob_get_contents();}finally{ob_end_clean();}
+};
+$submittedHeader=$renderHeader(true);
+if(!str_contains($submittedHeader,'View Submitted Evaluation')||!str_contains($submittedHeader,'Review your submitted Final Hearing score sheet and feedback.')||str_contains($submittedHeader,'Open Final Paper PDF'))throw new RuntimeException('Submitted header is incorrect.');
+if(!str_contains($renderHeader(false),'Open Final Paper PDF'))throw new RuntimeException('Regular evaluation must retain its final paper link.');
 $projectId=123;$finalSubmission=['id'=>456];$submittedAt=null;
 $render=static function($existing)use($template,$projectId,$finalSubmission,$submittedAt):string{
     ob_start();try{eval('?>'.$template);return (string)ob_get_contents();}finally{ob_end_clean();}
