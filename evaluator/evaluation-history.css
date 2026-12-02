@@ -7,8 +7,9 @@
 .history-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:0 0 18px; }
 .history-metric { display:flex; align-items:center; gap:12px; min-width:0; padding:15px; border:1px solid var(--history-border); border-radius:12px; background:#fff; box-shadow:0 4px 14px rgba(16,62,39,.06); }
 .history-metric-icon,.history-panel-icon { display:grid; place-items:center; flex:none; width:42px; height:42px; border-radius:11px; background:#e4f5e9; color:#08703f; font-size:22px; font-weight:700; }
-.history-metric:nth-child(2) .history-metric-icon { background:#fff0e8; color:#b66b3d; }
-.history-metric:nth-child(4) .history-metric-icon,.history-panel-icon { background:#fff4c4; color:#997900; }
+.history-metric-icon svg,.history-panel-icon svg { display:block; width:22px; height:22px; }
+.history-metric:nth-child(2) .history-metric-icon { background:#fff0e8; color:#075f38; }
+.history-metric:nth-child(4) .history-metric-icon,.history-panel-icon { background:#fff4c4; color:#075f38; }
 .history-metric div { min-width:0; display:grid; gap:4px; }
 .history-metric div span { font-size:12px; color:#486057; }
 .history-metric strong { color:#102b24; font-size:24px; line-height:1; }
