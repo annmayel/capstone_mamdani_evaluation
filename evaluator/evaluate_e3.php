@@ -90,7 +90,7 @@ $verdict=!$currentValidation['errors']?e3_stage_verdict_from_score($rawTotal):nu
 $scoreBandVerdict=!$currentValidation['errors']?e3_verdict($rawTotal):null;
 $verdictState=$verdict===null?'pending':(str_starts_with($verdict['label'],'Passed')?'passed':'failed');
 ?>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CEIT-UR-E3 Final Hearing Evaluation</title><link rel="stylesheet" href="../assets/style.css?v=20261202-csucc"><link rel="stylesheet" href="evaluator-content.css?v=20261202"><link rel="stylesheet" href="evaluator-typography.css?v=20261202"><link rel="stylesheet" href="evaluate_selection.css?v=20261124"><link rel="stylesheet" href="evaluator-e3.css?v=20261124"><link rel="stylesheet" href="evaluator-proposal.css?v=20261202"><link rel="stylesheet" href="evaluator-e3-workspace.css?v=4"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CEIT-UR-E3 Final Hearing Evaluation</title><link rel="stylesheet" href="../assets/style.css?v=20261202-csucc"><link rel="stylesheet" href="evaluator-content.css?v=20261202"><link rel="stylesheet" href="evaluator-typography.css?v=20261202"><link rel="stylesheet" href="evaluate_selection.css?v=20261124"><link rel="stylesheet" href="evaluator-e3.css?v=20261124"><link rel="stylesheet" href="evaluator-proposal.css?v=20261203-score-validation"><link rel="stylesheet" href="evaluator-e3-workspace.css?v=4"></head>
 <body class="evaluator-content-page"><div class="dashboard-layout evaluator-layout">
 <?php $sidebarActive = 'projects'; $sidebarName = $name; $sidebarEmail = $email; require __DIR__ . '/sidebar.php'; ?>
 <button class="sidebar-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>
@@ -139,7 +139,7 @@ $verdictState=$verdict===null?'pending':(str_starts_with($verdict['label'],'Pass
     <div class="proposal-criterion-row">
      <div class="proposal-criterion-name"><strong><?=esc($code)?> · <?=esc($criterion['label'])?></strong></div>
      <p class="proposal-criterion-description"><?=esc($criterion['description'])?></p>
-     <label class="proposal-score-input"><span class="proposal-mobile-label">Score</span><input type="number" name="<?=esc($criterion['key'])?>" min="0" max="<?=esc($criterion['maximum'])?>" step="0.01" value="<?=esc($fieldValue($criterion['key']))?>" <?=$evaluationLocked?'disabled':'required'?> aria-label="<?=esc($criterion['label'])?> score"></label>
+     <label class="proposal-score-input"><span class="proposal-mobile-label">Score</span><input type="number" name="<?=esc($criterion['key'])?>" min="0" max="<?=esc($criterion['maximum'])?>" step="0.01" value="<?=esc($fieldValue($criterion['key']))?>" <?=$evaluationLocked?'disabled':'required'?> aria-label="<?=esc($criterion['label'])?> score" aria-describedby="e3-score-error-<?=esc($criterion['key'])?>"><span class="proposal-score-error" id="e3-score-error-<?=esc($criterion['key'])?>" aria-live="polite"></span></label>
      <span class="proposal-maximum"><span class="proposal-mobile-label">Max</span>/ <?=esc($criterion['maximum'])?></span>
      <label class="proposal-criterion-comment"><span class="proposal-mobile-label">Comments / Suggestions</span><textarea name="comment_<?=esc($criterion['key'])?>" aria-label="<?=esc($criterion['label'])?> comment" rows="2" placeholder="Add criterion comment" <?=$evaluationLocked?'disabled':''?>><?=esc($commentValues[$code])?></textarea></label>
     </div><?php endforeach;?>
@@ -167,4 +167,31 @@ $verdictState=$verdict===null?'pending':(str_starts_with($verdict['label'],'Pass
 <?php endif;?>
 </main></div>
 <script src="evaluator-content.js?v=20261124" defer></script>
-<script>(()=>{const form=document.querySelector('.rubric-form');if(!form)return;const update=event=>{let total=0;form.querySelectorAll('.proposal-rubric-group').forEach(group=>{let subtotal=0;group.querySelectorAll('input[type=number]').forEach(input=>{const value=parseFloat(input.value);if(Number.isFinite(value))subtotal+=value});group.querySelector('[data-e3-subtotal]').textContent=subtotal.toFixed(2);total+=subtotal});document.getElementById('e3-total').textContent=total.toFixed(2);document.getElementById('e3-ring-score').textContent=total.toFixed(2);const max=Array.from(form.querySelectorAll('input[type=number]')).reduce((sum,input)=>sum+Number(input.max||0),0);document.getElementById('e3-score-ring').style.setProperty('--score-progress',(max?Math.max(0,Math.min(100,total/max*100)):0)+'%');document.getElementById('e3-raw-score').textContent=total.toFixed(2)+' / 100';if(event&&event.target.matches('input[type=number]')){form.querySelectorAll('[data-e3-calculated]').forEach(el=>{el.textContent='Review summary to recalculate'});const state=document.getElementById('e3-verdict-state');state.classList.remove('is-passed','is-failed');state.classList.add('is-pending');const recommendation=document.getElementById('e3-recommendation');recommendation.classList.remove('is-passed','is-failed');recommendation.classList.add('is-pending')}};form.addEventListener('input',update);update()})();</script></body></html>
+<script>(()=>{const form=document.querySelector('.rubric-form');if(!form)return;
+// Drafts may omit scores; review and submission require every criterion.
+form.noValidate=true;
+const inputs=Array.from(form.querySelectorAll('.proposal-score-input input'));
+const scoreError=(input,requireComplete)=>{
+ const raw=input.value.trim();
+ if(input.validity.badInput)return 'Enter a valid score.';
+ if(raw==='')return requireComplete?'Score is required to submit.':'';
+ const value=Number(raw);
+ if(!Number.isFinite(value))return 'Enter a valid score.';
+ if(value<0)return 'Score must be at least 0.';
+ if(value>Number(input.max))return 'Score must not exceed '+input.max+'.';
+ if(!/^\d+(?:\.\d{1,2})?$/.test(raw))return 'Enter a non-negative number with up to two decimal places.';
+ return '';
+};
+const showScoreError=(input,requireComplete)=>{
+ const message=scoreError(input,requireComplete);
+ document.getElementById(input.getAttribute('aria-describedby')).textContent=message;
+ if(message)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');
+ return !message;
+};
+inputs.forEach(input=>{if(!input.disabled){input.addEventListener('input',()=>showScoreError(input,true));input.addEventListener('change',()=>showScoreError(input,true));}});
+form.addEventListener('submit',event=>{
+ const requireComplete=!event.submitter||event.submitter.value!=='draft';
+ const invalid=inputs.filter(input=>!input.disabled&&!showScoreError(input,requireComplete));
+ if(invalid.length){event.preventDefault();const group=invalid[0].closest('details');if(group)group.open=true;invalid[0].focus();}
+});
+const update=event=>{let total=0;form.querySelectorAll('.proposal-rubric-group').forEach(group=>{let subtotal=0;group.querySelectorAll('input[type=number]').forEach(input=>{const value=parseFloat(input.value);if(Number.isFinite(value))subtotal+=value});group.querySelector('[data-e3-subtotal]').textContent=subtotal.toFixed(2);total+=subtotal});document.getElementById('e3-total').textContent=total.toFixed(2);document.getElementById('e3-ring-score').textContent=total.toFixed(2);const max=Array.from(form.querySelectorAll('input[type=number]')).reduce((sum,input)=>sum+Number(input.max||0),0);document.getElementById('e3-score-ring').style.setProperty('--score-progress',(max?Math.max(0,Math.min(100,total/max*100)):0)+'%');document.getElementById('e3-raw-score').textContent=total.toFixed(2)+' / 100';if(event&&event.target.matches('input[type=number]')){form.querySelectorAll('[data-e3-calculated]').forEach(el=>{el.textContent='Review summary to recalculate'});const state=document.getElementById('e3-verdict-state');state.classList.remove('is-passed','is-failed');state.classList.add('is-pending');const recommendation=document.getElementById('e3-recommendation');recommendation.classList.remove('is-passed','is-failed');recommendation.classList.add('is-pending')}};form.addEventListener('input',update);update()})();</script></body></html>
