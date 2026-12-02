@@ -10,9 +10,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 28px;
-  margin: 8px 0 24px;
-  padding: 24px 26px;
+  gap: 20px;
+  margin: 8px 0 18px;
+  padding: 17px 20px;
   border: 1px solid #e5eee6;
   border-radius: 18px;
   background: #f5faf4;
@@ -21,8 +21,8 @@
 .evaluator-content-page .evaluation-workspace .page-eyebrow {
   display: inline-flex;
   align-items: center;
-  margin-bottom: 10px;
-  padding: 6px 11px;
+  margin-bottom: 7px;
+  padding: 5px 9px;
   border-radius: 8px;
   background: #fff2a7;
   color: #344b28;
@@ -32,7 +32,7 @@
   text-transform: none;
 }
 .evaluator-layout .evaluation-workspace .main-header-text h1 {
-  margin: 0 0 8px;
+  margin: 0 0 5px;
   color: #102b24;
   font-size: clamp(27px, 3vw, 36px);
   line-height: 1.12;
@@ -48,10 +48,10 @@
 .evaluator-content-page .evaluation-workspace .assigned-count {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   flex: 0 0 auto;
-  min-width: 210px;
-  padding: 16px 20px;
+  min-width: 180px;
+  padding: 11px 14px;
   border: 1px solid #e3ebdd;
   border-radius: 14px;
   background: #fff;
@@ -63,39 +63,39 @@
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: #fff2a7;
   color: #075f38;
 }
 .evaluation-workspace .workspace-count-icon svg,
-.evaluation-workspace .workspace-heading-icon svg { width: 23px; height: 23px; }
+.evaluation-workspace .workspace-heading-icon svg { width: 20px; height: 20px; }
 .evaluation-workspace .assigned-count > span:last-child { display: grid; gap: 2px; line-height: 1.25; }
-.evaluator-content-page .evaluation-workspace .assigned-count strong { margin: 0; color: var(--workspace-green); font-size: 26px; line-height: 1; }
+.evaluator-content-page .evaluation-workspace .assigned-count strong { margin: 0; color: var(--workspace-green); font-size: 23px; line-height: 1; }
 .evaluation-workspace .assigned-count > span:last-child > span { font-size: 12px; font-weight: 600; }
 .evaluator-content-page .evaluation-workspace .work-panel {
-  padding: 22px;
+  padding: 17px;
   border: 1px solid var(--workspace-border);
   border-radius: 18px;
   background: #fff;
   box-shadow: 0 8px 28px rgba(24, 58, 43, .07);
 }
-.evaluator-content-page .evaluation-workspace .work-panel-head { display: flex; align-items: center; justify-content: flex-start; gap: 13px; padding: 0 0 20px; }
+.evaluator-content-page .evaluation-workspace .work-panel-head { display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 0 14px; }
 .evaluator-layout .evaluation-workspace .work-panel-head h2 { color: #102b24; font-size: 20px; line-height: 1.25; letter-spacing: -.02em; }
 .evaluator-layout .evaluation-workspace .work-panel-head p { margin: 5px 0 0; color: var(--workspace-muted); font-size: 13px; line-height: 1.45; }
 .evaluator-content-page .evaluation-workspace .filters {
   display: grid;
   grid-template-columns: minmax(190px, 1.5fr) repeat(4, minmax(130px, 1fr));
-  gap: 16px;
+  gap: 12px;
   align-items: end;
-  margin: 0 0 22px;
-  padding: 18px;
+  margin: 0 0 16px;
+  padding: 13px;
   border: 0;
   border-radius: 13px;
   background: #f1f7f3;
 }
-.evaluator-content-page .evaluation-workspace .filter-field { gap: 7px; }
+.evaluator-content-page .evaluation-workspace .filter-field { gap: 5px; }
 .evaluator-layout .evaluation-workspace .filter-field label { color: #27453a; font-size: 12px; font-weight: 700; }
 .evaluator-layout .evaluation-workspace .filter-field input,
 .evaluator-layout .evaluation-workspace .filter-field select {
@@ -103,8 +103,8 @@
   min-width: 0;
   max-width: 100%;
   width: 100%;
-  height: 42px;
-  padding: 0 12px;
+  height: 36px;
+  padding: 0 10px;
   border: 1px solid #dce8e0;
   border-radius: 9px;
   background-color: #fff;
@@ -113,8 +113,9 @@
   box-shadow: 0 2px 5px rgba(32, 73, 49, .04);
 }
 .evaluator-content-page .evaluation-workspace .filter-reset {
-  min-height: 42px;
-  padding: 0 16px;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 12px;
   border: 1px solid #08763e;
   border-radius: 9px;
   background: #fff;
@@ -128,8 +129,8 @@
 .evaluator-content-page .evaluation-workspace .table-scroll { overflow-x: auto; border: 1px solid #e4eee8; border-radius: 12px; }
 .evaluator-content-page .evaluation-workspace .data-table { min-width: 900px; border-collapse: separate; border-spacing: 0; }
 .evaluator-content-page .evaluation-workspace .data-table thead { background: #075a36; }
-.evaluator-layout .evaluation-workspace .data-table th { padding: 15px 14px; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .025em; text-transform: uppercase; white-space: nowrap; }
-.evaluator-layout .evaluation-workspace .data-table td { padding: 17px 14px; border-bottom: 1px solid #eaf0ec; color: #253f34; font-size: 13px; line-height: 1.45; vertical-align: middle; }
+.evaluator-layout .evaluation-workspace .data-table th { padding: 11px 12px; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .025em; text-transform: uppercase; white-space: nowrap; }
+.evaluator-layout .evaluation-workspace .data-table td { padding: 11px 12px; border-bottom: 1px solid #eaf0ec; color: #253f34; font-size: 13px; line-height: 1.45; vertical-align: middle; }
 .evaluator-content-page .evaluation-workspace .data-table tbody tr:hover:not(.no-results-row) { background: #f8fbf9; }
 .evaluator-content-page .evaluation-workspace .data-table .title-cell { min-width: 190px; color: #183c2d; font-weight: 700; }
 .evaluator-layout .evaluation-workspace .status-pill { display: inline-flex; padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
@@ -137,18 +138,18 @@
 .evaluation-workspace .status-pill.status-assigned { background: #fff3d9; color: #79520f; }
 .evaluation-workspace td:nth-child(6) .status-pill.status-muted { background: #e2efff; color: #155aa0; }
 .evaluation-workspace .muted-cell { display: inline-block; margin-top: 5px; color: #62746d; font-size: 11px; }
-.evaluator-layout .evaluation-workspace .action-link { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 8px 12px; border-radius: 8px; background: #075f38; color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.evaluator-layout .evaluation-workspace .action-link { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 5px 9px; border-radius: 8px; background: #075f38; color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .evaluator-layout .evaluation-workspace .action-link:hover { background: #044c2c; }
-.evaluator-content-page .evaluation-workspace .table-footer { padding: 16px 2px 0; color: var(--workspace-muted); }
+.evaluator-content-page .evaluation-workspace .table-footer { padding: 12px 2px 0; color: var(--workspace-muted); }
 @media (max-width: 1100px) {
   .evaluator-content-page .evaluation-workspace .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
-  .evaluator-content-page .evaluation-workspace .main-header { align-items: flex-start; flex-direction: column; gap: 16px; padding: 20px; }
+  .evaluator-content-page .evaluation-workspace .main-header { align-items: flex-start; flex-direction: column; gap: 12px; padding: 16px; }
   .evaluator-content-page .evaluation-workspace .assigned-count { align-self: stretch; min-width: 0; }
-  .evaluator-content-page .evaluation-workspace .work-panel { padding: 16px; }
+  .evaluator-content-page .evaluation-workspace .work-panel { padding: 14px; }
   .evaluator-content-page .evaluation-workspace .work-panel-head { align-items: flex-start; }
-  .evaluator-content-page .evaluation-workspace .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; padding: 15px; }
+  .evaluator-content-page .evaluation-workspace .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; }
 }
 @media (max-width: 430px) {
   .evaluator-content-page .evaluation-workspace .filters { grid-template-columns: minmax(0, 1fr); }
