@@ -75,7 +75,8 @@ body.setup-page {
   font-size: 12px;
   font-weight: 600;
 }
-.setup-field-label { line-height: 1.3; }
+.setup-field-label { display: inline-flex; align-items: center; gap: 6px; line-height: 1.3; }
+.setup-field-icon { width: 17px; height: 17px; flex: 0 0 17px; color: #08723f; }
 .setup-required { color: #be3434; }
 .setup-page .setup-project-form .setup-grid input,
 .setup-page .setup-project-form .setup-grid select,
