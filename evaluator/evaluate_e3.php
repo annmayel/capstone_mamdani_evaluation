@@ -130,7 +130,6 @@ $verdictState=$verdict===null?'pending':(str_starts_with($verdict['label'],'Pass
 </section>
 <?php if($submittedViewRequested):?>
 <section class="proposal-submission-package e3-score-sheet-preview" aria-label="Completed CEIT-UR-E3 evaluation">
- <div class="proposal-package-heading"><span>Completed CEIT-UR-E3 Evaluation</span><span class="proposal-package-status">Saved · Read only</span></div>
  <div class="e3-score-sheet-frame"><iframe src="download_e3_score_sheet.php?project_id=<?=esc($projectId)?>&amp;final_submission_id=<?=esc($finalSubmission['id'])?>" title="Completed CEIT-UR-E3 evaluation score sheet" loading="lazy"></iframe></div>
 </section>
 <?php endif;?>
