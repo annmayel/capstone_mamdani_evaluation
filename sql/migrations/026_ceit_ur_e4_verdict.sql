@@ -1,0 +1,30 @@
+-- Additive CEIT-UR-E4 Panel Consolidated Verdict storage.
+-- This table is intentionally separate from the existing CEIT-UR-E3 rows.
+CREATE TABLE IF NOT EXISTS `ceit_ur_e4_verdicts` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `project_id` INT NOT NULL,
+  `final_submission_id` INT NOT NULL,
+  `chairperson_id` INT NOT NULL,
+  `status` ENUM('draft','published') NOT NULL DEFAULT 'draft',
+  `calculated_score` DECIMAL(6,2) NULL,
+  `final_score` DECIMAL(6,2) NULL,
+  `verdict_label` VARCHAR(100) NULL,
+  `gate_check_json` LONGTEXT NULL,
+  `hearing_json` LONGTEXT NULL,
+  `revisions_json` LONGTEXT NULL,
+  `signatures_json` LONGTEXT NULL,
+  `has_departure` TINYINT(1) NOT NULL DEFAULT 0,
+  `departure_reason` TEXT NULL,
+  `departure_authority` TEXT NULL,
+  `chairperson_comments` TEXT NULL,
+  `created_by` INT NOT NULL,
+  `updated_by` INT NOT NULL,
+  `released_by` INT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `published_at` DATETIME NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_ceit_ur_e4_submission` (`project_id`,`final_submission_id`),
+  KEY `idx_ceit_ur_e4_status` (`status`,`published_at`),
+  KEY `idx_ceit_ur_e4_chairperson` (`chairperson_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
