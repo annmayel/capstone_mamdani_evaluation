@@ -3,6 +3,8 @@
 require_once __DIR__ . '/e3.php';
 require_once __DIR__ . '/fuzzy_engine.php';
 require_once __DIR__ . '/final_defense_assignments.php';
+require_once __DIR__ . '/proposal_evaluation.php';
+require_once __DIR__ . '/e3_criterion_comments.php';
 
 function e4_table_available(PDO $pdo): bool
 {
@@ -70,6 +72,21 @@ function e4_panel_data(PDO $pdo, int $projectId, int $finalSubmissionId): array
     );
     $evaluationStmt->execute([$projectId, $finalSubmissionId]);
     $evaluations = $evaluationStmt->fetchAll(PDO::FETCH_ASSOC);
+    $criterionComments = e3_comments_for_submission($pdo, $projectId, $finalSubmissionId);
+    foreach ($evaluations as &$evaluation) {
+        $evaluationId = (int) $evaluation['id'];
+        $comments = $criterionComments[$evaluationId] ?? [];
+        $evaluation['criterion_details'] = [];
+        foreach (e3_criteria() as $code => $criterion) {
+            $evaluation['criterion_details'][$code] = [
+                'label' => $criterion['label'],
+                'score' => (float) $evaluation[$criterion['key']],
+                'maximum' => (float) $criterion['maximum'],
+                'comment' => (string) ($comments[$code] ?? ''),
+            ];
+        }
+    }
+    unset($evaluation);
 
     $chairpersonId = (int) ($assignments[0]['assigned_by'] ?? 0);
     $assignedEvaluatorIds = array_map('intval', array_column($assignments, 'evaluator_id'));
@@ -103,6 +120,61 @@ function e4_panel_data(PDO $pdo, int $projectId, int $finalSubmissionId): array
         'calculated_score' => $calculated,
         'chairperson_id' => $chairpersonId,
     ];
+}
+
+function e4_proposal_data(PDO $pdo, array $project): array
+{
+    $projectId = (int) ($project['id'] ?? $project['project_id'] ?? 0);
+    $submissionId = (int) ($project['proposal_verdict_submission_id'] ?? 0);
+    $evaluations = [];
+    $calculatedScore = null;
+    if ($projectId > 0 && $submissionId > 0) {
+        $consolidated = proposal_consolidated($pdo, $projectId, $submissionId);
+        $evaluations = $consolidated['evaluations'];
+        $calculatedScore = $consolidated['calculated_score'];
+        $names = proposal_evaluator_names($pdo, $evaluations);
+        foreach ($evaluations as &$evaluation) {
+            $evaluation['evaluator_name'] = $names[(int) $evaluation['evaluator_id']] ?? 'Evaluator #' . (int) $evaluation['evaluator_id'];
+            $evaluation['criterion_details'] = [];
+            foreach (proposal_criteria() as $code => $criterion) {
+                $evaluation['criterion_details'][$code] = [
+                    'label' => $criterion['label'],
+                    'score' => (float) $evaluation[$criterion['key']],
+                    'maximum' => (float) $criterion['maximum'],
+                    'comment' => trim((string) ($evaluation[$criterion['comment_key']] ?? '')),
+                ];
+            }
+        }
+        unset($evaluation);
+    }
+
+    return [
+        'submission_id' => $submissionId > 0 ? $submissionId : null,
+        'official_score' => is_numeric($project['proposal_official_score'] ?? null) ? (float) $project['proposal_official_score'] : null,
+        'calculated_score' => $calculatedScore,
+        'evaluations' => $evaluations,
+    ];
+}
+
+function e4_pdf_evaluator_detail_pages(array $proposalDetails, array $panel): string
+{
+    $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    $html = '';
+    foreach ($proposalDetails['evaluations'] as $evaluation) {
+        $html .= '<div class="page"><h2>SUPPLEMENT — PROPOSAL EVALUATOR SCORE AND COMMENTS</h2><p><strong>Evaluator:</strong> '.$escape($evaluation['evaluator_name']).' &nbsp; <strong>Total:</strong> '.number_format((float) $evaluation['total_score'], 2).' / 100</p><p><strong>Official Proposal Evaluation Score:</strong> '.($proposalDetails['official_score'] !== null ? number_format((float) $proposalDetails['official_score'], 2).' / 100' : 'Not available').' (reference only; not part of the Final Hearing verdict).</p><table><thead><tr><th>Item code</th><th>Criterion</th><th>Score</th><th>Evaluator comment</th></tr></thead><tbody>';
+        foreach ($evaluation['criterion_details'] as $code => $detail) {
+            $html .= '<tr><td>'.$escape($code).'</td><td>'.$escape($detail['label']).'</td><td>'.number_format($detail['score'], 2).' / '.number_format($detail['maximum'], 2).'</td><td>'.nl2br($escape($detail['comment'] !== '' ? $detail['comment'] : 'No comment recorded.')).'</td></tr>';
+        }
+        $html .= '</tbody></table><p><strong>Overall comments:</strong><br>'.nl2br($escape(trim((string) ($evaluation['overall_comments'] ?? '')) ?: 'No comment recorded.')).'</p><p><strong>Recommendations:</strong><br>'.nl2br($escape(trim((string) ($evaluation['recommendations'] ?? '')) ?: 'No recommendations recorded.')).'</p><p><strong>Required revisions:</strong><br>'.nl2br($escape(trim((string) ($evaluation['required_revisions'] ?? '')) ?: 'No revisions recorded.')).'</p></div>';
+    }
+    foreach ($panel['evaluations'] as $evaluation) {
+        $html .= '<div class="page"><h2>SUPPLEMENT — FINAL HEARING E3 EVALUATOR SCORE AND COMMENTS</h2><p><strong>Evaluator:</strong> '.$escape($evaluation['full_name']).' &nbsp; <strong>Total:</strong> '.number_format((float) $evaluation['total_score'], 2).' / 100</p><table><thead><tr><th>Item code</th><th>Criterion</th><th>Score</th><th>Evaluator comment</th></tr></thead><tbody>';
+        foreach ($evaluation['criterion_details'] as $code => $detail) {
+            $html .= '<tr><td>'.$escape($code).'</td><td>'.$escape($detail['label']).'</td><td>'.number_format($detail['score'], 2).' / '.number_format($detail['maximum'], 2).'</td><td>'.nl2br($escape($detail['comment'] !== '' ? $detail['comment'] : 'No comment recorded.')).'</td></tr>';
+        }
+        $html .= '</tbody></table><p><strong>General comments:</strong><br>'.nl2br($escape(trim((string) ($evaluation['remarks'] ?? '')) ?: 'No comment recorded.')).'</p><p><strong>Revisions:</strong><br>'.nl2br($escape(trim((string) ($evaluation['revisions'] ?? '')) ?: 'No revisions recorded.')).'</p></div>';
+    }
+    return $html;
 }
 
 function e4_authorized_chairperson(PDO $pdo, int $projectId, int $finalSubmissionId, int $chairpersonId): bool

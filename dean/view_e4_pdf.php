@@ -33,7 +33,7 @@ if ($ifStudent) {
         exit('Final Hearing submission not found');
     }
 }
-$stmt = $pdo->prepare('SELECT v.*, p.title, p.code, p.group_name, p.members, p.adviser, p.academic_year, p.defense_date, p.defense_time, p.proposal_official_score
+$stmt = $pdo->prepare('SELECT v.*, p.title, p.code, p.group_name, p.members, p.adviser, p.academic_year, p.defense_date, p.defense_time, p.proposal_official_score, p.proposal_verdict_submission_id
                        FROM ceit_ur_e4_verdicts v
                        INNER JOIN projects p ON p.id=v.project_id
                        WHERE v.project_id=? AND v.final_submission_id=? AND ' . ($ifStudent ? 'v.status=? AND v.published_at IS NOT NULL' : '(v.status=? OR (v.status=? AND v.published_at IS NULL))') . '
@@ -53,7 +53,14 @@ $gate = json_decode((string) $record['gate_check_json'], true) ?: [];
 $hearing = json_decode((string) $record['hearing_json'], true) ?: [];
 $revisions = json_decode((string) $record['revisions_json'], true) ?: [];
 $signatures = json_decode((string) $record['signatures_json'], true) ?: [];
-$panel = e4_panel_data($pdo, $projectId, (int) $record['final_submission_id']);
+try {
+    $panel = e4_panel_data($pdo, $projectId, (int) $record['final_submission_id']);
+    $proposalDetails = e4_proposal_data($pdo, $record);
+} catch (Throwable $error) {
+    log_workflow_database_error('ceit_ur_e4','load_pdf_source_evaluator_details',$error,'021/024/025/026');
+    http_response_code(503);
+    exit('E4 evaluator score/comment data is unavailable. Apply workflow migrations 021, 024, 025, and 026, then retry.');
+}
 $official = $record['final_score'] !== null ? e4_official_verdict((float) $record['final_score']) : null;
 
 $esc = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
@@ -91,7 +98,9 @@ $html .= '<div class="page"><h2>PART 4: REVISIONS, COMMENTS AND RECOMMENDATIONS<
 
 $html .= '<div class="page"><h2>Hearing evidence and deliberation record</h2><table><tr><th>Project / hearing / pack version</th><td>Final Hearing / '.$esc($hearing['pack_version'] ?? '').'</td></tr><tr><th>Private session start / end</th><td>'.$esc(($hearing['private_start'] ?? '').' / '.($hearing['private_end'] ?? '')).'</td></tr><tr><th>Adviser withdrawal / return</th><td>'.$esc($hearing['adviser_withdrawal_return'] ?? '').'</td></tr><tr><th>Recorder / minutes reference</th><td>'.$esc($hearing['recorder_minutes'] ?? '').'</td></tr><tr><th>Essential outcome / disposition</th><td>'.$esc($hearing['essential_outcome'] ?? '').' — '.$esc($hearing['basis'] ?? '').'</td></tr></table><h3>Selected claims, tests, calculations or evidence examined</h3><table><thead><tr><th>Criterion / claim</th><th>Evidence / version / check</th><th>Finding / action</th></tr></thead><tbody><tr><td></td><td>'.nl2br($esc($hearing['selected_evidence'] ?? '')).'</td><td>'.$esc($hearing['essential_outcome'] ?? '').'</td></tr></tbody></table></div>';
 
-$html .= '<div class="page"><h2>Individual examination and revision routing</h2><table><tr><th>Member / Q&amp;A record</th><td>'.nl2br($esc($hearing['member_qa_record'] ?? '')).'</td></tr><tr><th>Part 4 item IDs / routing</th><td>'.nl2br($esc($revisions['routing'] ?? '')).'</td></tr></table><h2>PART 5: SIGNATURES</h2><p>Typed name and date are recorded as acknowledgement; they do not represent a cryptographic signature.</p><table><tr><th>Proponents - names / signatures</th><td>'.$esc($signatures['proponent_1'] ?? '').' / '.$esc($signatures['proponent_1_date'] ?? '').'<br>'.$esc($signatures['proponent_2'] ?? '').' / '.$esc($signatures['proponent_2_date'] ?? '').'</td></tr><tr><th>Adviser / date</th><td>'.$esc($signatures['adviser'] ?? '').' / '.$esc($signatures['adviser_date'] ?? '').'</td></tr><tr><th>Panel Chairperson / date</th><td>'.$esc($signatures['chairperson'] ?? '').' / '.$esc($signatures['chairperson_date'] ?? '').'</td></tr><tr><th>Panel Member / date</th><td>'.$esc($signatures['member_1'] ?? '').' / '.$esc($signatures['member_1_date'] ?? '').'</td></tr><tr><th>Panel Member / date</th><td>'.$esc($signatures['member_2'] ?? '').' / '.$esc($signatures['member_2_date'] ?? '').'</td></tr></table><p class="small">Conforme: acknowledge receipt of the verdict and instructions; this does not waive a review right.</p></div></body></html>';
+$html .= '<div class="page"><h2>Individual examination and revision routing</h2><table><tr><th>Member / Q&amp;A record</th><td>'.nl2br($esc($hearing['member_qa_record'] ?? '')).'</td></tr><tr><th>Part 4 item IDs / routing</th><td>'.nl2br($esc($revisions['routing'] ?? '')).'</td></tr></table><h2>PART 5: SIGNATURES</h2><p>Typed name and date are recorded as acknowledgement; they do not represent a cryptographic signature.</p><table><tr><th>Proponents - names / signatures</th><td>'.$esc($signatures['proponent_1'] ?? '').' / '.$esc($signatures['proponent_1_date'] ?? '').'<br>'.$esc($signatures['proponent_2'] ?? '').' / '.$esc($signatures['proponent_2_date'] ?? '').'</td></tr><tr><th>Adviser / date</th><td>'.$esc($signatures['adviser'] ?? '').' / '.$esc($signatures['adviser_date'] ?? '').'</td></tr><tr><th>Panel Chairperson / date</th><td>'.$esc($signatures['chairperson'] ?? '').' / '.$esc($signatures['chairperson_date'] ?? '').'</td></tr><tr><th>Panel Member / date</th><td>'.$esc($signatures['member_1'] ?? '').' / '.$esc($signatures['member_1_date'] ?? '').'</td></tr><tr><th>Panel Member / date</th><td>'.$esc($signatures['member_2'] ?? '').' / '.$esc($signatures['member_2_date'] ?? '').'</td></tr></table><p class="small">Conforme: acknowledge receipt of the verdict and instructions; this does not waive a review right.</p></div>';
+
+$html .= e4_pdf_evaluator_detail_pages($proposalDetails, $panel) . '</body></html>';
 
 require_once __DIR__ . '/../php/vendor/autoload.php';
 $dompdf = new Dompdf\Dompdf();
