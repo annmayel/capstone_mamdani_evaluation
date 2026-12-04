@@ -104,7 +104,7 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
 ?>
 <!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Capstone Evaluation System - IT Chairperson Portal</title>
-<link rel="stylesheet" href="../assets/style.css?v=20261202-csucc"><link rel="stylesheet" href="dashboard-overview.css?v=20261202-3"><link rel="icon" type="image/png" href="../favicon.png?v=20261016"></head>
+<link rel="stylesheet" href="../assets/style.css?v=20261204-scroll"><link rel="stylesheet" href="dashboard-overview.css?v=20261202-3"><link rel="icon" type="image/png" href="../favicon.png?v=20261016"></head>
 <body class="dean-dashboard">
   <div class="dashboard-layout dean-dashboard-layout">
     <div class="sidebar" id="chairperson-sidebar" aria-label="Chairperson navigation">
@@ -368,6 +368,7 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
     const targetSection = document.getElementById('section-' + sectionName);
     if (targetSection) {
       targetSection.style.display = 'block';
+      if (sectionName === 'submissions') resizeSubmissionsFrame();
     }
     
     // Add active class to clicked nav link
@@ -399,6 +400,15 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
   submissionPreview.hidden = true;
   let previewReturnFocus = null;
 
+  function resizeSubmissionsFrame() {
+    if (!submissionsFrame.getClientRects().length) return;
+    const doc = submissionsFrame.contentDocument;
+    if (!doc || !doc.body) return;
+    submissionsFrame.style.height = Math.max(720, Math.ceil(doc.body.offsetHeight)) + 'px';
+  }
+  submissionsFrame.addEventListener('load', resizeSubmissionsFrame);
+  window.addEventListener('resize', resizeSubmissionsFrame);
+
   function closeSubmissionPreview(restoreFocus = true) {
     if (submissionPreview.open) {
       submissionPreview.close();
@@ -419,6 +429,10 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
   });
   window.addEventListener('message', event => {
     if (event.origin !== window.location.origin || event.source !== submissionsFrame.contentWindow) return;
+    if (event.data && event.data.type === 'dean:submissions-height') {
+      resizeSubmissionsFrame();
+      return;
+    }
     if (!event.data || event.data.type !== 'dean:preview-submission') return;
     const submissionId = Number(event.data.submissionId);
     if (!Number.isSafeInteger(submissionId) || submissionId < 1) return;

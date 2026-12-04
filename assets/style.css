@@ -2580,6 +2580,7 @@ body.dean-assignment-page * { font-family:'Poppins',sans-serif !important; }
 .dean-assignment-page .assignment-table th { background:#f7f9f9; font-size:10px; }
 
 .dean-submissions-shell { overflow:hidden; }
+body.dean-submissions-page { min-height:0; }
 .dean-submissions-page .dean-submissions-shell > .home-alert { margin:0 0 12px; }
 .dean-submissions-page .table-container { width:100%; overflow-x:auto; padding:0; }
 .dean-submissions-page .table-container table { min-width:850px; width:100%; border-collapse:collapse; }
