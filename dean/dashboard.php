@@ -131,6 +131,7 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
         <li><a href="#assign_evaluators" onclick="return showSection('assign_evaluators')" id="nav-assign_evaluators"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg></span><span>Assign Evaluators</span></a></li>
         <li><a href="e3_verdict.php" id="nav-e3-verdict"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><circle cx="12" cy="12" r="9"/><path d="M8 17h8"/></svg></span><span>E3 Verdict</span></a></li>
 
+        <li><a href="#e4" onclick="return showSection('e4')" id="nav-e4"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg></span><span>E4 Consolidated Verdict</span></a></li>
         <li class="nav-section-label">Fuzzy Configuration</li>
         <li><a href="#fuzzy_rules" onclick="return showSection('fuzzy_rules')" id="nav-fuzzy_rules"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1-.1 1.9Z"/></svg></span><span>Fuzzy Rules</span></a></li>
         <li><a href="#membership_functions" onclick="return showSection('membership_functions')" id="nav-membership_functions"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M2 14h4M10 8h4M18 16h4"/></svg></span><span>Membership Functions</span></a></li>
@@ -243,6 +244,9 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
       </div>
 
       <!-- Assign Evaluators Section -->
+      <div id="section-e4" class="content-section" style="display: none;">
+        <iframe class="dean-module-frame dean-module-frame-tall" src="e4_verdict.php?embedded=1" title="E4 consolidated verdict"></iframe>
+      </div>
       <div id="section-assign_evaluators" class="content-section" style="display: none;">
         <iframe
           src="assign_evaluators.php?embedded=1"

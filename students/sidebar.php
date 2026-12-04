@@ -14,7 +14,7 @@ $sidebarIcons = [
 ];
 $sidebarSections = [
     ['label' => 'Main', 'items' => ['overview' => ['dashboard', 'Dashboard']]],
-    ['label' => 'Capstone Management', 'items' => ['proposal' => ['project', 'My Project'], 'results' => ['results', 'Evaluation Results'], 'history' => ['history', 'Submission History']]],
+    ['label' => 'Capstone Management', 'items' => ['proposal' => ['project', 'My Project'], 'results' => ['results', 'Evaluation Results'], 'e4' => ['results', 'E4 Consolidated Verdict'], 'history' => ['history', 'Submission History']]],
     ['label' => 'Reports & Activity', 'items' => ['notifications' => ['notifications', 'Notifications']]],
     ['label' => 'Account', 'items' => ['profile' => ['profile', 'Profile Settings']]],
 ];
@@ -32,7 +32,7 @@ $sidebarSections = [
       <div class="student-nav-section">
         <div class="student-nav-label"><?= esc($section['label']) ?></div>
         <?php foreach ($section['items'] as $key => [$icon, $label]): ?>
-          <a class="<?= $sidebarActiveView === $key ? 'active' : '' ?>" href="student_dashboard.php?view=<?= esc($key) ?>" title="<?= esc($label) ?>" <?= $sidebarActiveView === $key ? 'aria-current="page"' : '' ?>>
+          <a class="<?= $sidebarActiveView === $key ? 'active' : '' ?>" href="<?= $key === 'e4' ? 'e4_result.php' : 'student_dashboard.php?view=' . esc($key) ?>" title="<?= esc($label) ?>" <?= $sidebarActiveView === $key ? 'aria-current="page"' : '' ?>>
             <svg class="student-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><?= $sidebarIcons[$icon] ?></svg>
             <span class="student-nav-text"><?= esc($label) ?></span>
             <?php if ($key === 'notifications' && $unreadNotificationCount > 0): ?><span class="student-nav-badge"><?=esc($unreadNotificationCount)?></span><?php endif; ?>

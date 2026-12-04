@@ -1,0 +1,29 @@
+# E4 isolated test environment: preparation only
+
+No isolated MariaDB server or database has been established by this document. Do not use the application configuration or its database. Provisioning, connections, credentials, DDL and synthetic data require a separately reviewed future execution step.
+
+## Architecture and trust boundaries
+
+Use a separately launched MariaDB process, a new dedicated canonical data directory, a loopback-only endpoint, a dedicated synthetic database and least-privilege test credentials. A candidate location is `<repository>\tmp\e4-mariadb-isolated`; its existence, eventual canonical path, parent reparse points, ownership and ACLs need independent verification. Never reuse XAMPP's data directory or an application database. Use an isolated PHP process, session directory and synthetic identities. Do not inherit production markers, application credentials or configuration. A database name, flag, adapter response or loopback address does not prove isolation.
+
+Preparation tools must not launch a process, initialize a server, reserve a port, create directories or credentials, connect or execute SQL. Successful input validation is not isolation verification. Independently corroborate all identity evidence through trusted OS inspection; caller-supplied values can be fabricated. Keep secrets out of process arguments, logs and test reports.
+
+## Provisioning sequence for a future authorized operation
+
+1. Review the actual MariaDB binaries, XAMPP configuration and canonical application data paths without loading application bootstrap code. Identify a new directory with no overlapping ancestor or descendant and verify all existing parent components for reparse points. Provision restrictive ACLs and a fresh data directory only under separately authorized procedures.
+2. Choose a loopback endpoint; an availability probe releases its socket and does not reserve it for MariaDB. Account for the bind race. Launch the intended binary with explicit data directory, loopback bind address, port and PID file, using no inherited production configuration. Confirm process identity, executable and creation time through OS evidence; independently associate its listening socket with the same PID. Fail if the port was claimed by another process.
+3. Establish local administrative access and a dedicated test account only within this independently identified server using a separately reviewed procedure. Restrict its privileges to the synthetic test database; do not reuse application credentials. Verify privilege boundaries before test execution.
+4. Only after that process and endpoint are independently identified, perform a read-only identity query. Compare the selected database, server version and canonical `@@datadir` against OS-verified process, directory and endpoint evidence. Verify the process still owns the endpoint and identity has not changed. Reject any mismatch, missing evidence or access to the application database. Process IDs alone can be reused; tie them to creation time and executable identity.
+5. Review schema inputs and migration strategy before any DDL. Use only synthetic records. MariaDB DDL may commit independently; stop on errors and inspect actual state before recovery. Migration 028 requires the separate preflight described in `e4-migration-028-recovery.md` and is not approved by this document.
+
+Teardown must stop only the exact verified process and remove only the explicitly verified test directory using a separately reviewed procedure. Do not delete a computed or unverified path. Stop immediately if identity, canonical paths, endpoint ownership, credentials, privilege scope, server state or data provenance cannot be proven.
+
+## Migration selection hazards
+
+The following migrations contain `USE capstone_fuzzy_eval`: `002_evaluator_assignments.sql`, `003_evaluation_history.sql`, `004_notifications.sql`, `008_email_notifications.sql`, `009_student_registration_identity.sql`, `010_employee_registration_identity.sql`, `011_email_notification_retry_backoff.sql`, `012_notification_event_idempotency.sql`, `013_evaluation_feedback.sql`, `017_e3_evaluations.sql`, `018_proposal_scoring.sql`, and `019_stage_submission_workflow.sql`. Migrations 010–012 and 015–016 also inspect `INFORMATION_SCHEMA` using `DATABASE()`, so correctness depends on the selected schema. No `CREATE`, `DROP` or `ALTER DATABASE` or `SCHEMA` statement was found in the inspected migration files by the selection-statement search; this is not a complete SQL security audit.
+
+Do not execute these files unchanged against any server. For a future test, use a separately reviewed, deterministic schema preparation process that refuses database-selection or qualified cross-schema statements and dynamic SQL unless individually audited; do not use a naive text replacement as a security boundary. Verify the effective schema before and after each operation, use credentials restricted to the dedicated test schema, and independently confirm the isolated server. The normal migration runner loads application bootstrap and is unsuitable.
+
+## Synthetic workflow and browser prerequisites
+
+Prepare approved synthetic students with separate projects, a chairperson, exactly three distinct assigned evaluator identities, a final submission and three matching submitted E3 evaluations. Derive dependent accounts, authorization, notifications and schema from the actual application, not production data. Create E4 drafts and releases through the workflow under test. Include shared/private revision, gate and hearing markers and a second student for ownership checks. Test invalid readiness, authorization, stale release, rollback, snapshot immutability, cross-student access and PDF download. Student outputs must continue to exclude individual evaluator details and private deliberations; disclosure authorization remains unresolved.
