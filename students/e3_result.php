@@ -55,6 +55,7 @@ if ($project) {
 <main class="main-content" style="margin-left:0;width:100%">
   <div class="evaluation-content">
     <a class="btn ghost evaluation-back" href="student_dashboard.php?view=overview">← Back to Student Dashboard</a>
+    <section class="evaluation-card"><div class="evaluation-card-heading"><span class="evaluation-step">OFFICIAL RECORD</span><h2>CEIT-UR-E4 — Panel's Consolidated Verdict</h2></div><p><a class="btn primary" href="e4_result.php">View published CEIT-UR-E4</a></p></section>
     <?php if (!$final): ?>
       <section class="evaluation-card"><h1>E3 Verdict Pending</h1><p>No approved and published E3 verdict is available yet.</p></section>
     <?php else: ?>
