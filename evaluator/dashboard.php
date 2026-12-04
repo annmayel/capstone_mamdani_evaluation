@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../config.php';
-if (session_status() !== PHP_SESSION_ACTIVE) session_start();
-if (empty($_SESSION['user']) || $_SESSION['user']['role'] !== 'evaluator') { header('Location: ../index.php'); exit; }
+require_once __DIR__ . '/../php/evaluator_access.php';
+require_evaluator_workspace_access($pdo);
 $uid = $_SESSION['user']['id'];
 $evaluatorUser = $_SESSION['user'] ?? [];
 

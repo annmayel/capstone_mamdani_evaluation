@@ -5,8 +5,8 @@ require_once __DIR__ . '/../php/e3.php';
 require_once __DIR__ . '/../php/submissions.php';
 require_once __DIR__ . '/../php/proposal_revisions.php';
 require_once __DIR__ . '/../php/final_defense_assignments.php';
-if (session_status() !== PHP_SESSION_ACTIVE) session_start();
-if (empty($_SESSION['user']) || $_SESSION['user']['role'] !== 'evaluator') { header('Location: ../index.php'); exit; }
+require_once __DIR__ . '/../php/evaluator_access.php';
+require_evaluator_workspace_access($pdo);
 $evaluatorId = (int) $_SESSION['user']['id'];
 if (final_defense_assignment_schema_available($pdo)) {
     $stmt = $pdo->prepare(

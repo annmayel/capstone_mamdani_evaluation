@@ -1,7 +1,6 @@
 <?php
-require_once __DIR__ . '/../config.php'; require_once __DIR__ . '/../php/proposal_revisions.php'; require_once __DIR__ . '/../php/submissions.php'; require_once __DIR__ . '/../php/email_notifications.php';
-if (session_status() !== PHP_SESSION_ACTIVE) session_start();
-if (empty($_SESSION['user']) || $_SESSION['user']['role'] !== 'evaluator') { header('Location: ../index.php'); exit; }
+require_once __DIR__ . '/../config.php'; require_once __DIR__ . '/../php/proposal_revisions.php'; require_once __DIR__ . '/../php/submissions.php'; require_once __DIR__ . '/../php/email_notifications.php'; require_once __DIR__ . '/../php/evaluator_access.php';
+require_evaluator_workspace_access($pdo);
 $evaluatorId=(int)$_SESSION['user']['id']; $cycleId=(int)($_GET['cycle_id']??0);
 if (!proposal_revision_schema_available($pdo)) { http_response_code(503); exit('The proposal revision review schema is not installed. Apply sql/migrations/023_proposal_revision_panel_reviews.sql.'); }
 $load=static function(PDO $pdo,int $cycleId,int $evaluatorId):?array { $stmt=$pdo->prepare("SELECT c.*,c.id revision_cycle_id,p.title,p.group_name,p.google_drive_url,p.github_url,p.other_project_url,s.original_filename,s.stored_filename,s.id submission_id,r.id revision_review_id,r.decision,r.comments,r.submitted_at FROM proposal_revision_cycles c INNER JOIN projects p ON p.id=c.project_id INNER JOIN student_submissions s ON s.id=c.revision_submission_id INNER JOIN proposal_revision_reviews r ON r.revision_cycle_id=c.id WHERE c.id=? AND r.evaluator_id=? LIMIT 1"); $stmt->execute([$cycleId,$evaluatorId]); return $stmt->fetch(PDO::FETCH_ASSOC)?:null; };

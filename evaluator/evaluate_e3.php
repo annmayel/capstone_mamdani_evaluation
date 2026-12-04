@@ -5,8 +5,8 @@ require_once __DIR__ . '/../php/e3_criterion_comments.php';
 require_once __DIR__ . '/../php/fuzzy_engine.php';
 require_once __DIR__ . '/../php/submissions.php';
 require_once __DIR__ . '/../php/final_defense_assignments.php';
-if (session_status() !== PHP_SESSION_ACTIVE) session_start();
-if (empty($_SESSION['user']) || $_SESSION['user']['role'] !== 'evaluator') { header('Location: ../index.php'); exit; }
+require_once __DIR__ . '/../php/evaluator_access.php';
+require_evaluator_workspace_access($pdo);
 $projectId=(int)($_GET['project_id']??0);$requestedFinalSubmissionId=(int)($_GET['final_submission_id']??0);$evaluatorId=(int)$_SESSION['user']['id'];$submittedViewRequested=!empty($e3SubmittedView);
 if($submittedViewRequested&&$_SERVER['REQUEST_METHOD']==='POST'){http_response_code(405);header('Allow: GET, HEAD');exit('Submitted evaluations are read-only.');}
 $projectStmt=$pdo->prepare('SELECT * FROM projects WHERE id=? LIMIT 1');

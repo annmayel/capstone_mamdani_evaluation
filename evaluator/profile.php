@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../config.php';
-if (session_status() !== PHP_SESSION_ACTIVE) session_start();
-if (empty($_SESSION['user']) || $_SESSION['user']['role'] !== 'evaluator') { header('Location: ../index.php'); exit; }
+require_once __DIR__ . '/../php/evaluator_access.php';
+require_evaluator_workspace_access($pdo);
 $userId = (int) ($_SESSION['user']['id'] ?? 0);
 $profileErrors = [];
 $profileUpdated = isset($_GET['profile_updated']);
@@ -13,16 +13,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   } elseif ($fullName === '' || strlen($fullName) > 200) {
     $profileErrors[] = 'Enter your full name (up to 200 characters).';
   } else {
-    $updateNameStmt = $pdo->prepare('UPDATE users SET full_name = ? WHERE id = ? AND role = ?');
-    $updateNameStmt->execute([$fullName, $userId, 'evaluator']);
+    $updateNameStmt = $pdo->prepare("UPDATE users SET full_name = ? WHERE id = ? AND (role = 'evaluator' OR (role = 'dean' AND can_evaluate = 1))");
+    $updateNameStmt->execute([$fullName, $userId]);
     $_SESSION['user']['full_name'] = $fullName;
     header('Location: profile.php?profile_updated=1');
     exit;
   }
 }
 
-$profileStmt = $pdo->prepare('SELECT full_name, email, employee_id_number, department FROM users WHERE id = ? AND role = ? LIMIT 1');
-$profileStmt->execute([$userId, 'evaluator']);
+$profileStmt = $pdo->prepare("SELECT full_name, email, employee_id_number, department FROM users WHERE id = ? AND (role = 'evaluator' OR (role = 'dean' AND can_evaluate = 1)) LIMIT 1");
+$profileStmt->execute([$userId]);
 $user = $profileStmt->fetch(PDO::FETCH_ASSOC);
 if (!$user) { header('Location: ../logout.php'); exit; }
 $_SESSION['user']['full_name'] = $user['full_name'];

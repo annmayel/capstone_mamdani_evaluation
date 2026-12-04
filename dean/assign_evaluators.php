@@ -27,7 +27,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $projectId = intval($_POST['project_id'] ?? 0);
-    $selected = $_POST['evaluators'] ?? [];
+    $selected = array_values(array_unique(array_filter(
+        array_map('intval', (array) ($_POST['evaluators'] ?? [])),
+        static fn(int $id): bool => $id > 0
+    )));
     $assignedBy = (int) ($_SESSION['user']['id'] ?? 0);
     $assignmentStage = ($_POST['assignment_stage'] ?? 'proposal') === 'final' ? 'final' : 'proposal';
     $finalSubmissionId = (int) ($_POST['final_submission_id'] ?? 0);
@@ -35,6 +38,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($projectId < 1 || $projectId !== $selectedProjectId || $assignmentStage !== $selectedStage || ($assignmentStage === 'final' && $finalSubmissionId !== $selectedFinalSubmissionId)) {
         $message = 'The displayed project or submission changed. Reload the assignment page and try again.';
     } elseif (!empty($selected)) {
+        // Never trust the IDs posted by the assignment form. The picker allows
+        // regular Evaluators and only Chairpersons explicitly eligible to
+        // evaluate; keep the server-side rule identical.
+        $marks = implode(',', array_fill(0, count($selected), '?'));
+        $eligibleStmt = $pdo->prepare("SELECT id FROM users WHERE id IN ($marks) AND (role = 'evaluator' OR (role = 'dean' AND can_evaluate = 1))");
+        $eligibleStmt->execute($selected);
+        $eligibleIds = array_map('intval', $eligibleStmt->fetchAll(PDO::FETCH_COLUMN));
+        if (count($eligibleIds) !== count($selected)) {
+            $message = 'One or more selected accounts are not eligible evaluators.';
+        } else {
         $projectStmt = $pdo->prepare('SELECT title, student_id FROM projects WHERE id = ? LIMIT 1');
         $projectStmt->execute([$projectId]);
         $project = $projectStmt->fetch(PDO::FETCH_ASSOC);
@@ -137,6 +150,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         $message = 'Evaluator assignment saved.';
+        }
         }
     }
 }

@@ -2,8 +2,10 @@
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../php/fuzzy_engine.php';
 require_once __DIR__ . '/../php/dashboard_stage_scores.php';
+require_once __DIR__ . '/../php/evaluator_access.php';
 if (session_status() !== PHP_SESSION_ACTIVE) { session_start(); }
 if (empty($_SESSION['user']) || $_SESSION['user']['role'] !== 'dean') { header('Location: ../index.php'); exit; }
+$hasEvaluatorWorkspace = user_has_evaluator_workspace_access($pdo, $_SESSION['user']);
 
 $deanProfileErrors = [];
 $deanProfileUpdated = isset($_GET['profile_updated']);
@@ -119,6 +121,7 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
       <ul class="sidebar-nav">
         <li class="nav-section-label">Main</li>
         <li><a href="#dashboard" onclick="return showSection('dashboard')" class="active" id="nav-dashboard"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg></span><span>Dashboard</span></a></li>
+        <?php if ($hasEvaluatorWorkspace): ?><li><a href="../evaluator/projects.php"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5A2.5 2.5 0 0 1 6 6h4l2 2h6.5A2.5 2.5 0 0 1 21 10.5v7A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-9zM3.5 9.5h17"/></svg></span><span>Evaluator Workspace</span></a></li><?php endif; ?>
         <li><a href="#analytics" onclick="return showSection('analytics')" id="nav-analytics"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 16v-4M13 16V7M18 16v-7"/></svg></span><span>Analytics</span></a></li>
 
         <li class="nav-section-label">Capstone Management</li>
