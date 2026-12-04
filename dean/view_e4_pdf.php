@@ -33,7 +33,7 @@ if ($ifStudent) {
         exit('Final Hearing submission not found');
     }
 }
-$stmt = $pdo->prepare('SELECT v.*, p.title, p.code, p.group_name, p.members, p.adviser, p.academic_year, p.defense_date, p.defense_time
+$stmt = $pdo->prepare('SELECT v.*, p.title, p.code, p.group_name, p.members, p.adviser, p.academic_year, p.defense_date, p.defense_time, p.proposal_official_score
                        FROM ceit_ur_e4_verdicts v
                        INNER JOIN projects p ON p.id=v.project_id
                        WHERE v.project_id=? AND v.final_submission_id=? AND ' . ($ifStudent ? 'v.status=? AND v.published_at IS NOT NULL' : '(v.status=? OR (v.status=? AND v.published_at IS NULL))') . '
@@ -80,7 +80,8 @@ foreach ($panel['evaluations'] as $i => $evaluation) {
     $html .= '<tr><td>'.$esc($role).'</td><td>'.$esc($evaluation['full_name']).'<br><small>'.$esc($evaluation['submitted_at'] ?? '').'</small></td><td>'.$esc($verdict).'</td><td>'.number_format((float) $evaluation['total_score'], 2).'</td></tr>';
 }
 $html .= '<tr><th colspan="3">AVERAGE</th><td>'.(is_numeric($record['calculated_score'])?number_format((float) $record['calculated_score'], 2):'Pending').'</td></tr></tbody></table>';
-$html .= '<h2>PART 3: FINAL SCORE AND VERDICT</h2><table><tr><th>Final Calculated Average Score</th><td>'.($record['final_score']!==null?number_format((float) $record['final_score'], 2).' / 100':'Pending').'</td></tr><tr><th>Official verdict</th><td>'.$esc($record['verdict_label']??'Pending').'</td></tr><tr><th>What it means</th><td>'.$esc($official['description']??'Pending publication.').'</td></tr>';
+$proposalScore = is_numeric($record['proposal_official_score'] ?? null) ? number_format((float) $record['proposal_official_score'], 2) . ' / 100' : 'Not available';
+$html .= '<h2>PART 3: FINAL SCORE AND VERDICT</h2><table><tr><th>Proposal Evaluation Score (reference only)</th><td>'.$esc($proposalScore).' — does not affect the Final Hearing verdict</td></tr><tr><th>Final Hearing Calculated Average Score</th><td>'.(is_numeric($record['calculated_score'])?number_format((float) $record['calculated_score'], 2).' / 100':'Pending').'</td></tr><tr><th>Chairperson-confirmed Final Score</th><td>'.($record['final_score']!==null?number_format((float) $record['final_score'], 2).' / 100':'Pending').'</td></tr><tr><th>Official verdict</th><td>'.$esc($record['verdict_label']??'Pending').'</td></tr><tr><th>What it means</th><td>'.$esc($official['description']??'Pending publication.').'</td></tr>';
 if (!empty($record['has_departure'])) {
     $html .= '<tr><th>Authorized band departure</th><td>'.$esc($record['departure_authority'].' — '.$record['departure_reason']).'</td></tr>';
 }

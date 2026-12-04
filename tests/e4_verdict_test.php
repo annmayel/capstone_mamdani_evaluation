@@ -61,5 +61,12 @@ foreach (['ceit_ur_e4_verdicts','final_submission_id','published_at','uniq_ceit_
 foreach ([ $root . '/dean/e4_verdict.php', $root . '/students/e4_result.php', $root . '/dean/view_e4_pdf.php', $root . '/students/view_e4_pdf.php' ] as $file) {
     if (!is_file($file)) throw new RuntimeException('CEIT-UR-E4 file missing: ' . $file);
 }
+$chairpersonForm = file_get_contents($root . '/dean/e4_verdict.php');
+$officialPdf = file_get_contents($root . '/dean/view_e4_pdf.php');
+if (!str_contains($chairpersonForm, 'Proposal Evaluation Score (reference only)')
+    || !str_contains($officialPdf, 'p.proposal_official_score')
+    || !str_contains($officialPdf, 'does not affect the Final Hearing verdict')) {
+    throw new RuntimeException('E4 must show the Proposal Evaluation score separately from the Final Hearing verdict score.');
+}
 
 echo "e4_verdict: ok\n";
