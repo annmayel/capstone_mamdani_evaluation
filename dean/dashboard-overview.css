@@ -1,4 +1,100 @@
 /* Chairperson portal shell: match evaluator colors without changing menu behavior. */
+.dean-dashboard .dean-dashboard-layout > .sidebar {
+  width: 224px;
+  flex: 0 0 224px;
+  padding: 16px 12px 12px;
+  overflow: hidden;
+}
+.dean-dashboard .sidebar-header {
+  flex: 0 0 auto;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 3px 10px;
+}
+.dean-dashboard .sidebar-header .logo-icon {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+}
+.dean-dashboard .sidebar-header .brand-copy {
+  min-width: 0;
+  line-height: 1.05;
+}
+.dean-dashboard .sidebar-header .brand-line {
+  display: block;
+  font-size: 10px;
+  letter-spacing: .7px;
+  white-space: nowrap;
+}
+.dean-dashboard .sidebar-header .brand-emphasis {
+  margin-top: 2px;
+  font-size: 9px;
+}
+.dean-dashboard .sidebar-header .brand-copy small {
+  display: block;
+  margin-top: 4px;
+  font-size: 8px;
+  letter-spacing: 1.1px;
+}
+.dean-dashboard .sidebar-nav {
+  min-height: 0;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.28) transparent;
+  padding-right: 2px;
+}
+.dean-dashboard .sidebar-nav::-webkit-scrollbar { width: 4px; }
+.dean-dashboard .sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.28); border-radius: 4px; }
+.dean-dashboard .sidebar-nav li {
+  margin-bottom: 1px;
+}
+.dean-dashboard .sidebar-nav .nav-section-label {
+  margin: 7px 8px 3px;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+.dean-dashboard .sidebar-nav li a {
+  min-height: 30px;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 10.5px;
+  line-height: 1.22;
+}
+.dean-dashboard .sidebar-nav li a > span:not(.nav-icon) {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+.dean-dashboard .sidebar-nav li a .nav-icon,
+.dean-dashboard .sidebar-nav li a .nav-icon svg {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+.dean-dashboard .sidebar-nav .nav-logout {
+  margin-top: 5px;
+  padding-top: 5px;
+}
+.dean-dashboard .sidebar-user {
+  flex: 0 0 auto;
+  min-height: 48px;
+  box-sizing: border-box;
+  margin-top: 8px;
+  padding: 7px 8px;
+  border-radius: 9px;
+}
+.dean-dashboard .sidebar-user-info {
+  min-width: 0;
+}
+.dean-dashboard .sidebar-user-info h5,
+.dean-dashboard .sidebar-user-info p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .dean-dashboard .dean-dashboard-layout > .sidebar { background: #063d2b; border-right-color: rgba(255,255,255,.1); }
 .dean-dashboard .dean-dashboard-layout .sidebar-header,
 .dean-dashboard .dean-dashboard-layout .sidebar-header .brand-line,
