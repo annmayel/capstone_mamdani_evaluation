@@ -127,7 +127,7 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
         <li><a href="#submissions" onclick="return showSection('submissions')" id="nav-submissions"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span><span>Capstone Submissions</span></a></li>
         <li><a href="#assign_evaluators" onclick="return showSection('assign_evaluators')" id="nav-assign_evaluators"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg></span><span>Assign Evaluators</span></a></li>
         <li class="nav-section-label">Final Hearing (E3)</li>
-        <li><a href="e3_verdict.php" id="nav-e3-evaluations"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><circle cx="12" cy="12" r="9"/><path d="M8 17h8"/></svg></span><span>E3 Evaluations</span></a></li>
+        <li><a href="#e3-evaluations" onclick="return showSection('e3-evaluations')" id="nav-e3-evaluations"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><circle cx="12" cy="12" r="9"/><path d="M8 17h8"/></svg></span><span>E3 Evaluations</span></a></li>
         <li><a href="e3_verdict.php" id="nav-e3-results"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/></svg></span><span>E3 Results</span></a></li>
         <li><a href="e4_verdict.php" id="nav-e4-verdict"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span>E4 Consolidated Verdict</span></a></li>
 
@@ -248,6 +248,17 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
           src="assign_evaluators.php?embedded=1"
           title="Assign Evaluators"
           style="display:block;width:100%;min-height:720px;border:0;background:#f8fafc;"
+        ></iframe>
+      </div>
+
+      <!-- E3 Verdict Management Section -->
+      <div id="section-e3-evaluations" class="content-section" style="display: none;">
+        <iframe
+          id="e3-verdict-frame"
+          class="dean-module-frame dean-module-frame-tall"
+          src="e3_verdict.php?embedded=1"
+          title="E3 Evaluations"
+          loading="lazy"
         ></iframe>
       </div>
 
@@ -372,6 +383,10 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
     if (targetSection) {
       targetSection.style.display = 'block';
     }
+
+    if (sectionName === 'e3-evaluations' && e3VerdictFrame) {
+      requestAnimationFrame(resizeE3VerdictFrame);
+    }
     
     // Add active class to clicked nav link
     const activeNav = document.getElementById('nav-' + sectionName);
@@ -397,10 +412,27 @@ $unreadNotifications = count(array_filter($deanNotifications, static fn($notific
   }
 
   const submissionsFrame = document.getElementById('submissions-frame');
+  const e3VerdictFrame = document.getElementById('e3-verdict-frame');
   const submissionPreview = document.getElementById('submission-preview');
   const submissionPreviewFrame = document.getElementById('submission-preview-frame');
   submissionPreview.hidden = true;
   let previewReturnFocus = null;
+
+  function resizeE3VerdictFrame() {
+    if (!e3VerdictFrame || !e3VerdictFrame.contentDocument) return;
+    const frameDocument = e3VerdictFrame.contentDocument;
+    if (!frameDocument.documentElement || !frameDocument.body) return;
+    const documentHeight = Math.max(
+      frameDocument.documentElement.scrollHeight,
+      frameDocument.body.scrollHeight
+    );
+    if (documentHeight > 0 && documentHeight <= 20000) {
+      e3VerdictFrame.style.height = `${documentHeight}px`;
+    }
+  }
+
+  e3VerdictFrame?.addEventListener('load', resizeE3VerdictFrame);
+  window.addEventListener('resize', resizeE3VerdictFrame);
 
   function closeSubmissionPreview(restoreFocus = true) {
     if (submissionPreview.open) {

@@ -5,6 +5,7 @@ require_once __DIR__ . '/../php/fuzzy_engine.php';
 require_once __DIR__ . '/../php/submissions.php';
 require_once __DIR__ . '/../php/stage_submission_migration.php';
 require_once __DIR__ . '/../php/final_defense_assignments.php';
+$isEmbedded = ($_GET['embedded'] ?? $_POST['embedded'] ?? '') === '1';
 if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 if (empty($_SESSION['user']) || $_SESSION['user']['role'] !== 'dean') {
   header('Location: ../index.php');
@@ -124,7 +125,7 @@ if ($projectId <= 0) {
   <body>
   <main class="main-content e3-verdict-main" style="margin-left:0;width:100%">
     <div class="evaluation-content">
-      <a class="btn ghost evaluation-back" href="dashboard.php">← Back to Chairperson Dashboard</a>
+      <?php if (!$isEmbedded): ?><a class="btn ghost evaluation-back" href="dashboard.php">← Back to Chairperson Dashboard</a><?php endif; ?>
       <header class="main-header"><div class="main-header-text"><h1>E3 Verdict Management</h1><p>Review Final Hearing evaluations and confirm the official verdict.</p></div></header>
       <section class="e3-verdict-summary">
         <article><span>Total Projects</span><strong><?=count($projects)?></strong></article>
@@ -134,11 +135,12 @@ if ($projectId <= 0) {
       </section>
       <section class="evaluation-card">
         <form class="e3-verdict-filters" method="get">
+          <?php if ($isEmbedded): ?><input type="hidden" name="embedded" value="1"><?php endif; ?>
           <label>Search project, team, or student<input type="search" name="search" value="<?=esc($search)?>" placeholder="Project ID or name"></label>
           <label>Academic year<select name="academic_year"><option value="">All years</option><?php foreach ($academicYears as $academicYear): ?><option value="<?=esc($academicYear)?>" <?=$yearFilter === $academicYear ? 'selected' : ''?>><?=esc($academicYear)?></option><?php endforeach; ?></select></label>
           <label>Evaluation status<select name="evaluation_status"><option value="">All statuses</option><?php foreach (['Awaiting Final Paper', 'Awaiting Evaluators', 'Evaluation In Progress', 'Awaiting Chairperson Review'] as $status): ?><option value="<?=esc($status)?>" <?=$evaluationFilter === $status ? 'selected' : ''?>><?=esc($status)?></option><?php endforeach; ?></select></label>
           <label>Verdict status<select name="verdict_status"><option value="">All statuses</option><?php foreach (['Not Confirmed', 'Awaiting Chairperson Review', 'Officially Confirmed', 'Revision Required'] as $status): ?><option value="<?=esc($status)?>" <?=$verdictFilter === $status ? 'selected' : ''?>><?=esc($status)?></option><?php endforeach; ?></select></label>
-          <div class="e3-verdict-filter-actions"><button class="btn primary" type="submit">Apply Filters</button><a class="btn ghost" href="e3_verdict.php">Clear</a></div>
+          <div class="e3-verdict-filter-actions"><button class="btn primary" type="submit">Apply Filters</button><a class="btn ghost" href="e3_verdict.php<?=$isEmbedded ? '?embedded=1' : ''?>">Clear</a></div>
         </form>
         <div class="e3-verdict-table-wrap">
           <table class="data-table e3-verdict-table">
@@ -155,7 +157,7 @@ if ($projectId <= 0) {
                 <td><?=$row['summary'] && $row['summary']['calculated_score'] !== null ? number_format((float) $row['summary']['calculated_score'], 2) . ' / 100' : '—'?></td>
                 <td><?=esc($recommendation['label'] ?? 'Pending')?></td>
                 <td><span class="e3-status-pill <?=in_array($row['verdict_status'], ['Officially Confirmed', 'Revision Required'], true) ? 'confirmed' : ''?>"><?=esc($row['official']['verdict_label'] ?? $row['verdict_status'])?></span></td>
-                <td><div class="e3-verdict-row-actions"><a class="btn ghost" href="e3_verdict.php?project_id=<?=esc($row['id'])?>#evaluator-results">View Evaluation</a><?php if ($row['final_submission']): ?><a class="btn primary" href="e3_verdict.php?project_id=<?=esc($row['id'])?>#official-verdict"><?= $row['official'] ? 'View Official Result' : ($recommendation ? 'Review / Confirm' : 'Review Verdict') ?></a><?php endif; ?></div></td>
+                <td><div class="e3-verdict-row-actions"><a class="btn ghost" href="e3_verdict.php?project_id=<?=esc($row['id'])?><?=$isEmbedded ? '&amp;embedded=1' : ''?>#evaluator-results">View Evaluation</a><?php if ($row['final_submission']): ?><a class="btn primary" href="e3_verdict.php?project_id=<?=esc($row['id'])?><?=$isEmbedded ? '&amp;embedded=1' : ''?>#official-verdict"><?= $row['official'] ? 'View Official Result' : ($recommendation ? 'Review / Confirm' : 'Review Verdict') ?></a><?php endif; ?></div></td>
               </tr>
             <?php endforeach; ?>
             </tbody>
@@ -297,7 +299,7 @@ if ($project) {
             ]);
           }
           $pdo->commit();
-          header('Location: e3_verdict.php?project_id=' . $projectId . '&published=1');
+          header('Location: e3_verdict.php?project_id=' . $projectId . '&published=1' . ($isEmbedded ? '&embedded=1' : ''));
           exit;
         } catch (Throwable $exception) {
           if ($pdo->inTransaction()) $pdo->rollBack();
@@ -325,7 +327,7 @@ if ($project) {
 <body>
 <main class="main-content" style="margin-left:0;width:100%">
   <div class="evaluation-content">
-    <header class="main-header"><div class="main-header-text"><h1>IT Chairperson E3 Verdict</h1><p><?=esc($project['title'] ?? 'Project not found')?></p><?php if ($finalSubmission): ?><p>Final Paper: <?=esc($finalSubmission['original_filename'])?> · <?=esc($finalSubmission['created_at'])?></p><a class="btn ghost" href="../evaluator/view_submission.php?id=<?=esc($finalSubmission['id'])?>&amp;stage=final" target="_blank" rel="noopener">Open Final Paper PDF</a> <a class="btn primary" href="e4_verdict.php?project_id=<?=$projectId?>">CEIT-UR-E4 Consolidated Verdict</a><?php endif; ?><p><a href="e3_verdict.php">← Back to E3 Verdict Management</a></p></div></header>
+    <header class="main-header"><div class="main-header-text"><h1>IT Chairperson E3 Verdict</h1><p><?=esc($project['title'] ?? 'Project not found')?></p><?php if ($finalSubmission): ?><p>Final Paper: <?=esc($finalSubmission['original_filename'])?> · <?=esc($finalSubmission['created_at'])?></p><a class="btn ghost" href="../evaluator/view_submission.php?id=<?=esc($finalSubmission['id'])?>&amp;stage=final" target="_blank" rel="noopener">Open Final Paper PDF</a> <a class="btn primary" href="e4_verdict.php?project_id=<?=$projectId?>">CEIT-UR-E4 Consolidated Verdict</a><?php endif; ?><p><a href="e3_verdict.php<?=$isEmbedded ? '?embedded=1' : ''?>">← Back to E3 Verdict Management</a></p></div></header>
     <?php if ($success): ?><div class="evaluation-notice success"><strong><?=esc($success)?></strong></div><?php endif; ?>
     <?php if ($errors): ?><div class="evaluation-notice error"><strong>Please review:</strong><ul><?php foreach (array_unique($errors) as $error): ?><li><?=esc($error)?></li><?php endforeach; ?></ul></div><?php endif; ?>
     <?php if (!$project): ?><section class="evaluation-card"><p>Project not found.</p></section><?php else: ?>
@@ -373,6 +375,7 @@ if ($project) {
       <div class="evaluation-card-heading"><span class="evaluation-step">PART 2</span><h2>FINAL SCORE AND VERDICT</h2></div>
       <form method="post" onsubmit="return confirm('Confirm and publish this official final-hearing verdict to the student?');">
         <input type="hidden" name="csrf" value="<?=esc(csrf_token())?>">
+        <?php if ($isEmbedded): ?><input type="hidden" name="embedded" value="1"><?php endif; ?>
         <label class="evaluation-field"><span class="evaluation-field-label">Final score</span><input type="number" name="final_score" min="0" max="100" step="0.01" value="<?=esc($canReconfirm ? (string) ($consolidated['calculated_score'] ?? '') : ($existing['final_score'] ?? (string) ($consolidated['calculated_score'] ?? '')))?>" <?=($publishedForCurrentSubmission || !$submissionReady) ? 'disabled' : 'required'?>></label>
         <label class="evaluation-field"><span class="evaluation-field-label">Reason for permitted departure</span><textarea name="departure_reason" rows="3" <?=($publishedForCurrentSubmission || !$submissionReady) ? 'disabled' : ''?>><?=esc($canReconfirm ? '' : ($existing['departure_reason'] ?? ''))?></textarea></label>
         <label class="evaluation-field"><span class="evaluation-field-label">Authority for departure</span><textarea name="departure_authority" rows="2" <?=($publishedForCurrentSubmission || !$submissionReady) ? 'disabled' : ''?>><?=esc($canReconfirm ? '' : ($existing['departure_authority'] ?? ''))?></textarea></label>
