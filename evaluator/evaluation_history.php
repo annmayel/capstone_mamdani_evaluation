@@ -1,8 +1,8 @@
 <?php
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../php/evaluator_history.php';
-if (session_status() !== PHP_SESSION_ACTIVE) session_start();
-if (empty($_SESSION['user']) || $_SESSION['user']['role'] !== 'evaluator') { header('Location: ../index.php'); exit; }
+require_once __DIR__ . '/../php/evaluator_access.php';
+require_evaluator_workspace_access($pdo);
 $evaluatorId=(int)$_SESSION['user']['id'];
 try { $history=evaluator_history_load($pdo,$evaluatorId); }
 catch (Throwable $error) { error_log('[evaluator history] '.$error->getMessage()); http_response_code(503); exit('Evaluation records are temporarily unavailable.'); }

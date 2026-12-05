@@ -234,6 +234,14 @@ function e3_submit_evaluation(
         );
         $history->execute([$projectId, $evaluatorId, 'e3', $total, $total, $total, $historyRating]);
         $pdo->commit();
+        if (function_exists('e4_auto_generate')) {
+            try { e4_auto_generate($pdo, $projectId, $finalSubmissionId); } catch (Throwable $error) { error_log('[E3 e4 auto-generation] '.$error->getMessage()); }
+        } elseif (is_file(__DIR__ . '/e4.php')) {
+            require_once __DIR__ . '/e4.php';
+            if (function_exists('e4_auto_generate')) {
+                try { e4_auto_generate($pdo, $projectId, $finalSubmissionId); } catch (Throwable $error) { error_log('[E3 e4 auto-generation] '.$error->getMessage()); }
+            }
+        }
 
         return $evaluationId;
     } catch (Throwable $error) {

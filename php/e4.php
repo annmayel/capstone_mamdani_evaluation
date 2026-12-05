@@ -1,339 +1,193 @@
 <?php
-
-require_once __DIR__ . '/e3.php';
-require_once __DIR__ . '/fuzzy_engine.php';
+declare(strict_types=1);
 require_once __DIR__ . '/final_defense_assignments.php';
-require_once __DIR__ . '/proposal_evaluation.php';
-require_once __DIR__ . '/e3_criterion_comments.php';
+require_once __DIR__ . '/e3.php';
+require_once __DIR__ . '/e4_schema.php';
+require_once __DIR__ . '/chairperson_evaluation.php';
 
-function e4_table_available(PDO $pdo): bool
+function e4_schema_available(PDO $pdo): bool {
+    try { return $pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='sqlite'
+        ? (bool)$pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='e4_consolidated_verdicts'")->fetchColumn()
+        : (bool)$pdo->query("SHOW TABLES LIKE 'e4_consolidated_verdicts'")->fetchColumn();
+    } catch (Throwable $e) { error_log('[e4] schema check: '.$e->getMessage()); return false; }
+}
+function e4_gate_items(): array { return [
+ 'signed_e3'=>'Completed, signed CEIT-UR-E3 received from all three appointed evaluators.',
+ 'adviser_present'=>'Adviser present for presentation, examination and decision; private withdrawal recorded.',
+ 'panel_present'=>'All three evaluators present for the assessment and private decision.',
+ 'versioned_pack'=>'Versioned pack, selected checks and individual examination record identified.',
+ 'demonstration'=>'Focused demonstration or approved equivalent conducted; complete test/evidence records available.',
+ 'essential_outcome'=>'Essential-outcome finding and any band departure documented under p. 48.',
+]; }
+function e4_verdict(float $score): array { return e3_verdict($score); }
+function e4_readiness(PDO $pdo, int $projectId, int $submissionId, bool $lockForRelease=false): array {
+ $issues=[]; $assignments=[]; $rows=[];
+ if($lockForRelease&&!$pdo->inTransaction())throw new LogicException('Release readiness requires a transaction.');
+ $lock=$lockForRelease&&$pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql'?' FOR UPDATE':'';
+ if (!final_defense_assignment_schema_available($pdo)) return ['ready'=>false,'issues'=>['Final-defense evaluator assignments are unavailable.'],'assignments'=>[],'evaluations'=>[]];
+ $chairpersonSchema=chairperson_schema_available($pdo);
+ if ($chairpersonSchema) {
+  $appointmentStmt=$pdo->prepare("SELECT a.*,u.full_name,u.role FROM final_hearing_chairperson_appointments a JOIN users u ON u.id=a.chairperson_id WHERE a.project_id=? AND a.final_submission_id=? AND a.status='active' ORDER BY a.id".$lock);
+  $appointmentStmt->execute([$projectId,$submissionId]);$appointments=$appointmentStmt->fetchAll(PDO::FETCH_ASSOC);
+  if(count($appointments)!==1) $issues[]='Exactly one active Chairperson appointment is required.';
+  $chairpersonId=count($appointments)===1?(int)$appointments[0]['chairperson_id']:0;
+
+  $s=$pdo->prepare("SELECT a.evaluator_id,u.full_name,u.role FROM final_defense_evaluator_assignments a JOIN users u ON u.id=a.evaluator_id WHERE a.project_id=? AND a.final_submission_id=? ORDER BY u.full_name".$lock);$s->execute([$projectId,$submissionId]);$assignments=$s->fetchAll(PDO::FETCH_ASSOC);
+  if(count($assignments)!==2||count(array_unique(array_column($assignments,'evaluator_id')))!==2)$issues[]='Exactly two distinct ordinary Evaluator Members are required.';
+
+  $chairStmt=$pdo->prepare("SELECT ce.id,ce.chairperson_id AS evaluator_id,ce.total_score,ce.status,ce.submitted_at,u.full_name,u.role
+    FROM chairperson_evaluations ce JOIN users u ON u.id=ce.chairperson_id
+    JOIN final_hearing_chairperson_appointments a ON a.id=ce.appointment_id AND a.project_id=ce.project_id AND a.final_submission_id=ce.final_submission_id AND a.chairperson_id=ce.chairperson_id AND a.status='active'
+    WHERE ce.project_id=? AND ce.final_submission_id=? AND ce.status='submitted'".($chairpersonId>0?' AND ce.chairperson_id=?':'').$lock);
+  $chairpersonParams=$chairpersonId>0?[$projectId,$submissionId,$chairpersonId]:[$projectId,$submissionId];$chairStmt->execute($chairpersonParams);$chairRows=$chairStmt->fetchAll(PDO::FETCH_ASSOC);
+  if(count($chairRows)!==1)$issues[]='The appointed Chairperson must submit an independent evaluation.';
+  foreach($chairRows as &$chairRow){$chairRow['verdict_label']=e3_verdict((float)$chairRow['total_score'])['label'];}unset($chairRow);
+
+  $s=$pdo->prepare("SELECT e.id,e.evaluator_id,e.total_score,e.status,e.submitted_at,u.full_name,u.role FROM e3_evaluations e JOIN final_defense_evaluator_assignments a ON a.project_id=e.project_id AND a.final_submission_id=e.final_submission_id AND a.evaluator_id=e.evaluator_id JOIN users u ON u.id=e.evaluator_id WHERE e.project_id=? AND e.final_submission_id=? AND e.status='submitted' ORDER BY u.full_name".$lock);$s->execute([$projectId,$submissionId]);$memberRows=$s->fetchAll(PDO::FETCH_ASSOC);
+  if(count($memberRows)!==2||count(array_unique(array_column($memberRows,'evaluator_id')))!==2)$issues[]='Both appointed Evaluator Members must submit complete E3 evaluations.';
+  foreach($memberRows as &$memberRow){$memberRow['verdict_label']=e3_verdict((float)$memberRow['total_score'])['label'];}unset($memberRow);
+  $rows=array_merge($chairRows,$memberRows);
+ } else {
+  $s=$pdo->prepare('SELECT a.evaluator_id,u.full_name,u.role FROM final_defense_evaluator_assignments a JOIN users u ON u.id=a.evaluator_id WHERE a.project_id=? AND a.final_submission_id=? ORDER BY u.full_name'.$lock); $s->execute([$projectId,$submissionId]); $assignments=$s->fetchAll(PDO::FETCH_ASSOC);
+  if (count($assignments)!==3 || count(array_unique(array_column($assignments,'evaluator_id')))!==3) $issues[]='Exactly three distinct appointed evaluators are required.';
+  $s=$pdo->prepare("SELECT e.id,e.evaluator_id,e.total_score,e.status,e.submitted_at,u.full_name,u.role FROM e3_evaluations e JOIN final_defense_evaluator_assignments a ON a.project_id=e.project_id AND a.final_submission_id=e.final_submission_id AND a.evaluator_id=e.evaluator_id JOIN users u ON u.id=e.evaluator_id WHERE e.project_id=? AND e.final_submission_id=? AND e.status='submitted' ORDER BY u.full_name".$lock); $s->execute([$projectId,$submissionId]); $rows=$s->fetchAll(PDO::FETCH_ASSOC); foreach($rows as &$row){$row['verdict_label']=e3_verdict((float)$row['total_score'])['label'];}unset($row);
+  if (count($rows)!==3) $issues[]='A submitted E3 evaluation is required from every appointed evaluator.';
+  if (count($assignments)===3 && count($rows)===3 && count(array_unique(array_column($rows,'evaluator_id')))!==3) $issues[]='Duplicate E3 evaluator results cannot be consolidated.';
+ }
+ // This installation has no signed-document state. Never represent E3 submission as a verified signature.
+ $issues[]='Signed E3 document availability is not tracked electronically; record receipt evidence in Gate Check before release.';
+ $ready=$chairpersonSchema
+   ? count($appointments===null?[]:$appointments)===1 && count($assignments)===2 && count($rows)===3 && count(array_unique(array_column($rows,'evaluator_id')))===3
+   : count($assignments)===3 && count($rows)===3 && count(array_unique(array_column($assignments,'evaluator_id')))===3 && count(array_unique(array_column($rows,'evaluator_id')))===3;
+ return ['ready'=>$ready,'issues'=>$issues,'assignments'=>$assignments,'evaluations'=>$rows];
+}
+function e4_average(array $evaluations): ?float { if(count($evaluations)!==3)return null; return round(array_sum(array_map(fn($r)=>(float)$r['total_score'],$evaluations))/3,2); }
+function e4_auto_generate(PDO $pdo, int $projectId, int $submissionId): ?int
 {
+    if (!e4_schema_available($pdo)) return null;
+    $pdo->beginTransaction();
     try {
-        $pdo->query("SELECT 1 FROM ceit_ur_e4_verdicts LIMIT 1");
-        return true;
+        $readiness = e4_readiness($pdo, $projectId, $submissionId, true);
+        if (!$readiness['ready']) {
+            $pdo->commit();
+            return null;
+        }
+        $average = e4_average($readiness['evaluations']);
+        if ($average === null) throw new RuntimeException('E4 average is unavailable.');
+        $verdict = e4_verdict($average);
+
+        $find = $pdo->prepare('SELECT id,status FROM e4_consolidated_verdicts WHERE project_id=? AND final_submission_id=? LIMIT 1 FOR UPDATE');
+        $find->execute([$projectId, $submissionId]);
+        $existing = $find->fetch(PDO::FETCH_ASSOC);
+        if ($existing) {
+            if (($existing['status'] ?? '') === 'released') {
+                $pdo->commit();
+                return (int) $existing['id'];
+            }
+            $id = (int) $existing['id'];
+            $chairpersonId = 0;
+            foreach ($readiness['evaluations'] as $panel) {
+                if (($panel['role'] ?? '') === 'dean') $chairpersonId = (int) $panel['evaluator_id'];
+            }
+            $update = $pdo->prepare('UPDATE e4_consolidated_verdicts SET chairperson_id=?,calculated_score=?,final_score=?,verdict_label=? WHERE id=? AND status=?');
+            $update->execute([$chairpersonId, $average, $average, $verdict['label'], $id, 'draft']);
+        } else {
+            $chairpersonId = 0;
+            foreach ($readiness['evaluations'] as $panel) {
+                if (($panel['role'] ?? '') === 'dean') $chairpersonId = (int) $panel['evaluator_id'];
+            }
+            if ($chairpersonId < 1) throw new RuntimeException('Chairperson identity is unavailable.');
+            $insert = $pdo->prepare(
+                "INSERT INTO e4_consolidated_verdicts(project_id,final_submission_id,chairperson_id,calculated_score,final_score,verdict_label,status)
+                 VALUES(?,?,?,?,?,?,'draft')"
+            );
+            $insert->execute([$projectId, $submissionId, $chairpersonId, $average, $average, $verdict['label']]);
+            $id = (int) $pdo->lastInsertId();
+        }
+        $pdo->commit();
+        return $id;
     } catch (Throwable $error) {
-        return false;
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $error;
     }
 }
-
-function e4_official_verdict(float $score): array
-{
-    if (!is_finite($score) || $score < 0 || $score > 100) {
-        throw new InvalidArgumentException('CEIT-UR-E4 score must be between 0 and 100.');
-    }
-    $score = round($score, 2);
-    if ($score >= 95) {
-        return ['label' => 'PASSED / APPROVED (No Revision)', 'range' => '95-100', 'description' => 'No required correction. File E5 marked NIL; complete remaining documentary and clearance requirements before submission.'];
-    }
-    if ($score >= 80) {
-        return ['label' => 'PASSED / APPROVED (Minor Revision)', 'range' => '80-<95', 'description' => 'Successful research or project. Comply with the cited minor typographical, formatting or minimal documentation adjustments before routing.'];
-    }
-    if ($score >= 60) {
-        return ['label' => 'PASSED / APPROVED (Major Revision)', 'range' => '60-<80', 'description' => 'Core technical adjustment. Comply with cited major revisions before routing; certified on CEIT-UR-E5.'];
-    }
-    if ($score >= 50) {
-        return ['label' => 'REDEFENSE', 'range' => '50-<60', 'description' => 'Renewed oral or technical assessment required. Correct verified project or evidence defects and repeat the hearing.'];
-    }
-    return ['label' => 'FAILED', 'range' => 'Below 50', 'description' => 'Required academic criteria not met. Apply review, second-defense and course rules before re-enrolment/new topic.'];
+function e4_continuation_fields(): array { return ['individual_examination_record'=>'Individual examination record','examination_questions'=>'Questions or examination notes','evidence_references'=>'Evidence and version references','revision_routing_record'=>'Revision routing, verifier, deadline and reasons','acknowledgement_record'=>'Acknowledgement record']; }
+function e4_validate_continuation(array $input): array {
+ $out=[];foreach(e4_continuation_fields() as $key=>$label){$value=$input[$key]??'';if(!is_string($value)||strlen($value)>10000)throw new InvalidArgumentException('Invalid '.$label.'.');$out[$key]=trim($value)?:null;}return $out;
 }
-
-function e4_gate_requirements(): array
-{
-    return [
-        'signed_e3_received' => 'Completed, signed CEIT-UR-E3 received from all three appointed evaluators',
-        'adviser_present' => 'Adviser present for presentation, examination and decision; private withdrawal recorded',
-        'evaluators_present' => 'All three evaluators present for the assessment and private decision',
-        'pack_identified' => 'Versioned pack, selected checks and individual examination record identified',
-        'demonstration_complete' => 'Focused demonstration or approved equivalent conducted; complete test/evidence records available',
-        'outcome_documented' => 'Essential-outcome finding and any band departure documented',
-    ];
+/** Released panels must never be reconstructed from mutable E3 records. */
+function e4_released_panel(PDO $pdo, int $verdictId, float $expectedAverage): array {
+ try {
+  $s=$pdo->prepare('SELECT evaluator_id,evaluator_name,panel_role,score,verdict_label,submitted_at FROM e4_panel_score_snapshots WHERE e4_verdict_id=? ORDER BY id');
+  $s->execute([$verdictId]);$rows=$s->fetchAll(PDO::FETCH_ASSOC);
+ } catch (Throwable $e) { error_log('[e4 snapshot] '.$e->getMessage()); return ['rows'=>[],'issues'=>['Released panel snapshot is unavailable.']]; }
+ $issues=[];
+ if(count($rows)!==3||count(array_unique(array_column($rows,'evaluator_id')))!==3)$issues[]='Released panel snapshot must contain three distinct evaluators.';
+ foreach($rows as $row)if(trim((string)$row['evaluator_name'])===''||trim((string)$row['panel_role'])===''||trim((string)$row['verdict_label'])===''||!is_numeric($row['score'])||(float)$row['score']<0||(float)$row['score']>100){$issues[]='Released panel snapshot contains incomplete or invalid data.';break;}
+ if(count($rows)===3&&abs(round(array_sum(array_map(fn($r)=>(float)$r['score'],$rows))/3,2)-$expectedAverage)>0.009)$issues[]='Released panel scores do not match the recorded average.';
+ return ['rows'=>$rows,'issues'=>$issues];
 }
-
-function e4_gate_times_valid(array $gate): bool
-{
-    $start = trim((string)($gate['actual_start'] ?? ''));
-    $end = trim((string)($gate['actual_end'] ?? ''));
-    $startTime = DateTime::createFromFormat('!H:i', $start);
-    $endTime = DateTime::createFromFormat('!H:i', $end);
-    return $startTime !== false && $startTime->format('H:i') === $start
-        && $endTime !== false && $endTime->format('H:i') === $end
-        && $endTime > $startTime;
+/** Validate revision input without assuming that a submitted ID belongs to this E4. */
+function e4_validate_revisions(array $input, array $existing): array {
+ $allowed=[];foreach($existing as $row)$allowed[(int)$row['id']]=true;
+ $seen=[];$result=[];
+ foreach($input as $row){
+  if(!is_array($row))throw new InvalidArgumentException('Invalid revision item.');
+  $rawId=$row['id']??'';
+  if(!is_scalar($rawId)||($rawId!==''&&!ctype_digit((string)$rawId)))throw new InvalidArgumentException('Invalid revision identifier.');
+  $id=$rawId===''?null:(int)$rawId;
+  if($id!==null&&(!isset($allowed[$id])||isset($seen[$id])))throw new InvalidArgumentException('Unknown or duplicate revision identifier.');
+  if($id!==null)$seen[$id]=true;
+  foreach(['description','type','due_date','student_visible'] as $key)if(isset($row[$key])&&!is_scalar($row[$key]))throw new InvalidArgumentException('Invalid revision field.');
+  $description=trim((string)($row['description']??''));$type=(string)($row['type']??'');$date=(string)($row['due_date']??'');$visible=(string)($row['student_visible']??'0');
+  if($description===''||strlen($description)>10000)throw new InvalidArgumentException('Revision text is required and must be at most 10000 bytes.');
+  if(!in_array($type,['required','optional'],true)||!in_array($visible,['0','1'],true))throw new InvalidArgumentException('Invalid revision type or visibility.');
+  if($date!==''){$parsed=DateTimeImmutable::createFromFormat('!Y-m-d',$date);if(!$parsed||$parsed->format('Y-m-d')!==$date)throw new InvalidArgumentException('Invalid revision due date.');}
+  $result[]=['id'=>$id,'description'=>$description,'type'=>$type,'due_date'=>$date?:null,'student_visible'=>(int)$visible];
+ }
+ return $result;
 }
-
-function e4_panel_data(PDO $pdo, int $projectId, int $finalSubmissionId): array
-{
-    $assignmentStmt = $pdo->prepare(
-        'SELECT a.*, u.full_name, u.email
-         FROM final_defense_evaluator_assignments a
-         INNER JOIN users u ON u.id = a.evaluator_id
-         WHERE a.project_id = ? AND a.final_submission_id = ?
-         ORDER BY a.id'
-    );
-    $assignmentStmt->execute([$projectId, $finalSubmissionId]);
-    $assignments = $assignmentStmt->fetchAll(PDO::FETCH_ASSOC);
-
-    $scoreColumns = implode(', ', array_map(
-        static fn(array $criterion): string => 'e.' . $criterion['key'],
-        e3_criteria()
-    ));
-    $evaluationStmt = $pdo->prepare(
-        'SELECT e.id, e.project_id, e.evaluator_id, e.final_submission_id, e.status,
-                e.total_score, e.remarks, e.revisions, ' . $scoreColumns . ', u.full_name, a.assigned_by
-         FROM e3_evaluations e
-         INNER JOIN users u ON u.id = e.evaluator_id
-         INNER JOIN final_defense_evaluator_assignments a
-           ON a.project_id=e.project_id AND a.final_submission_id=e.final_submission_id AND a.evaluator_id=e.evaluator_id
-         WHERE e.project_id=? AND e.final_submission_id=? AND e.status=\'submitted\'
-         ORDER BY a.id'
-    );
-    $evaluationStmt->execute([$projectId, $finalSubmissionId]);
-    $evaluations = $evaluationStmt->fetchAll(PDO::FETCH_ASSOC);
-    $criterionComments = e3_comments_for_submission($pdo, $projectId, $finalSubmissionId);
-    foreach ($evaluations as &$evaluation) {
-        $comments = $criterionComments[(int)$evaluation['id']] ?? [];
-        $evaluation['criterion_details'] = [];
-        foreach (e3_criteria() as $code => $criterion) {
-            $evaluation['criterion_details'][$code] = [
-                'label' => $criterion['label'],
-                'score' => (float)$evaluation[$criterion['key']],
-                'maximum' => (float)$criterion['maximum'],
-                'comment' => (string)($comments[$code] ?? ''),
-            ];
-        }
-    }
-    unset($evaluation);
-
-    $chairpersonId = (int) ($assignments[0]['assigned_by'] ?? 0);
-    $assignedEvaluatorIds = array_map('intval', array_column($assignments, 'evaluator_id'));
-    $complete = count($assignments) === 3
-        && count(array_unique(array_column($assignments, 'evaluator_id'))) === 3
-        && count($evaluations) === 3
-        && in_array($chairpersonId, $assignedEvaluatorIds, true);
-    $calculated = null;
-    if ($complete) {
-        $scoreTotal = 0.0;
-        foreach ($evaluations as $evaluation) {
-            $input = [];
-            foreach (e3_criteria() as $criterion) {
-                $input[$criterion['key']] = (string) ($evaluation[$criterion['key']] ?? '');
-            }
-            $validation = e3_validate_scores($input);
-            if ($validation['errors'] || abs($validation['total'] - (float) $evaluation['total_score']) > 0.005) {
-                $complete = false;
-                break;
-            }
-            $scoreTotal += (float) $evaluation['total_score'];
-        }
-        if ($complete) {
-            $calculated = round($scoreTotal / 3, 2);
-        }
-    }
-    return [
-        'assignments' => $assignments,
-        'evaluations' => $evaluations,
-        'complete' => $complete,
-        'calculated_score' => $calculated,
-        'chairperson_id' => $chairpersonId,
-    ];
+/** Save submitted revisions within the caller's transaction, after locking the draft. */
+function e4_save_revisions(PDO $pdo, int $verdictId, array $input, array $removedIds): array {
+ if(!$pdo->inTransaction())throw new LogicException('Revision updates require a transaction.');
+ $lock=$pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='sqlite'?'':' FOR UPDATE';
+ $stmt=$pdo->prepare('SELECT status FROM e4_consolidated_verdicts WHERE id=?'.$lock);$stmt->execute([$verdictId]);
+ if($stmt->fetchColumn()!=='draft')throw new RuntimeException('Released or missing E4 records cannot be edited.');
+ $stmt=$pdo->prepare('SELECT id FROM e4_revisions WHERE e4_verdict_id=?'.$lock);$stmt->execute([$verdictId]);$existing=$stmt->fetchAll(PDO::FETCH_ASSOC);
+ $rows=e4_validate_revisions($input,$existing);$owned=array_fill_keys(array_map('intval',array_column($existing,'id')),true);$seen=[];
+ foreach($rows as $row)if($row['id']!==null)$seen[$row['id']]=true;
+ foreach($removedIds as $raw){if(!is_scalar($raw)||!ctype_digit((string)$raw)||!isset($owned[(int)$raw])||isset($seen[(int)$raw]))throw new InvalidArgumentException('Invalid or duplicate removed revision.');$seen[(int)$raw]=true;}
+ $update=$pdo->prepare('UPDATE e4_revisions SET description=?,revision_type=?,due_date=?,student_visible=? WHERE id=? AND e4_verdict_id=?');
+ $insert=$pdo->prepare('INSERT INTO e4_revisions(e4_verdict_id,item_code,description,revision_type,due_date,student_visible) VALUES(?,?,?,?,?,?)');
+ $delete=$pdo->prepare('DELETE FROM e4_revisions WHERE id=? AND e4_verdict_id=?');$ids=[];
+ foreach($rows as $row){if($row['id']!==null){$update->execute([$row['description'],$row['type'],$row['due_date'],$row['student_visible'],$row['id'],$verdictId]);$ids[]=$row['id'];}else{$insert->execute([$verdictId,'R-'.bin2hex(random_bytes(8)),$row['description'],$row['type'],$row['due_date'],$row['student_visible']]);$ids[]=(int)$pdo->lastInsertId();}}
+ foreach($removedIds as $raw)$delete->execute([(int)$raw,$verdictId]);
+ return $ids;
 }
+function e4_next_step(string $label): string { $map=['PASSED / APPROVED (No Revision)'=>'E5 is marked NIL; complete remaining documentary and clearance requirements.','PASSED / APPROVED (Minor Revision)'=>'Comply with the cited minor revisions before documents are routed.','PASSED / APPROVED (Major Revision)'=>'Comply with major revisions and certification on CEIT-UR-E5.','REDEFENSE'=>'Correct verified defects, obtain a fresh CEIT-UR-E2, and repeat the hearing.','FAILED'=>'Apply review, second-defense, and course rules before re-enrolment or a new topic.']; return $map[$label] ?? 'Await the official E4 outcome.'; }
+function e4_audit(PDO $pdo,int $id,int $actor,string $action,string $details=''): void { $s=$pdo->prepare('INSERT INTO e4_audit_log(e4_verdict_id,actor_id,action,details) VALUES(?,?,?,?)');$s->execute([$id,$actor,$action,$details?:null]); }
 
-function e4_proposal_data(PDO $pdo, array $project): array
-{
-    $projectId = (int)($project['id'] ?? $project['project_id'] ?? 0);
-    $submissionId = (int)($project['proposal_verdict_submission_id'] ?? 0);
-    $evaluations = [];
-    $calculatedScore = null;
-    if ($projectId > 0 && $submissionId > 0) {
-        $consolidated = proposal_consolidated($pdo, $projectId, $submissionId);
-        $evaluations = $consolidated['evaluations'];
-        $calculatedScore = $consolidated['calculated_score'];
-        $names = proposal_evaluator_names($pdo, $evaluations);
-        foreach ($evaluations as &$evaluation) {
-            $evaluation['evaluator_name'] = $names[(int)$evaluation['evaluator_id']] ?? 'Assigned evaluator';
-            $evaluation['criterion_details'] = [];
-            foreach (proposal_criteria() as $code => $criterion) {
-                $evaluation['criterion_details'][$code] = [
-                    'label' => $criterion['label'],
-                    'score' => (float)$evaluation[$criterion['key']],
-                    'maximum' => (float)$criterion['maximum'],
-                    'comment' => trim((string)($evaluation[$criterion['comment_key']] ?? '')),
-                ];
-            }
-        }
-        unset($evaluation);
-    }
-
-    return [
-        'submission_id' => $submissionId > 0 ? $submissionId : null,
-        'official_score' => is_numeric($project['proposal_official_score'] ?? null) ? (float)$project['proposal_official_score'] : null,
-        'calculated_score' => $calculatedScore,
-        'evaluations' => $evaluations,
-    ];
-}
-
-function e4_pdf_evaluator_detail_pages(array $proposalDetails, array $panel): string
-{
-    $escape = static fn($value): string => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
-    $html = '';
-    foreach ($proposalDetails['evaluations'] ?? [] as $evaluation) {
-        $html .= '<div class="page"><h2>SUPPLEMENT — PROPOSAL EVALUATOR SCORE AND COMMENTS</h2>'
-            .'<p><strong>Evaluator:</strong> '.$escape($evaluation['evaluator_name'] ?? 'Assigned evaluator')
-            .' &nbsp; <strong>Total:</strong> '.number_format((float)$evaluation['total_score'], 2).' / 100</p>'
-            .'<p><strong>Official Proposal Evaluation Score:</strong> '
-            .($proposalDetails['official_score'] !== null ? number_format((float)$proposalDetails['official_score'], 2).' / 100' : 'Not available')
-            .' (reference only; not part of the Final Hearing verdict).</p>'
-            .'<table><thead><tr><th>Item code</th><th>Criterion</th><th>Score</th><th>Evaluator comment</th></tr></thead><tbody>';
-        foreach ($evaluation['criterion_details'] as $code => $detail) {
-            $comment = trim((string)$detail['comment']);
-            $html .= '<tr><td>'.$escape($code).'</td><td>'.$escape($detail['label']).'</td><td>'
-                .number_format((float)$detail['score'], 2).' / '.number_format((float)$detail['maximum'], 2)
-                .'</td><td>'.nl2br($escape($comment !== '' ? $comment : 'No comment recorded.')).'</td></tr>';
-        }
-        $html .= '</tbody></table><p><strong>Overall comments:</strong><br>'
-            .nl2br($escape(trim((string)($evaluation['overall_comments'] ?? '')) ?: 'No comment recorded.'))
-            .'</p><p><strong>Recommendations:</strong><br>'
-            .nl2br($escape(trim((string)($evaluation['recommendations'] ?? '')) ?: 'No recommendations recorded.'))
-            .'</p><p><strong>Required revisions:</strong><br>'
-            .nl2br($escape(trim((string)($evaluation['required_revisions'] ?? '')) ?: 'No revisions recorded.'))
-            .'</p></div>';
-    }
-    foreach ($panel['evaluations'] ?? [] as $evaluation) {
-        $html .= '<div class="page"><h2>SUPPLEMENT — FINAL HEARING E3 EVALUATOR SCORE AND COMMENTS</h2>'
-            .'<p><strong>Evaluator:</strong> '.$escape($evaluation['full_name']).' &nbsp; <strong>Total:</strong> '
-            .number_format((float)$evaluation['total_score'], 2).' / 100</p>'
-            .'<table><thead><tr><th>Item code</th><th>Criterion</th><th>Score</th><th>Evaluator comment</th></tr></thead><tbody>';
-        foreach ($evaluation['criterion_details'] as $code => $detail) {
-            $comment = trim((string)$detail['comment']);
-            $html .= '<tr><td>'.$escape($code).'</td><td>'.$escape($detail['label']).'</td><td>'
-                .number_format((float)$detail['score'], 2).' / '.number_format((float)$detail['maximum'], 2)
-                .'</td><td>'.nl2br($escape($comment !== '' ? $comment : 'No comment recorded.')).'</td></tr>';
-        }
-        $html .= '</tbody></table><p><strong>General comments:</strong><br>'
-            .nl2br($escape(trim((string)($evaluation['remarks'] ?? '')) ?: 'No comment recorded.'))
-            .'</p><p><strong>Revisions:</strong><br>'
-            .nl2br($escape(trim((string)($evaluation['revisions'] ?? '')) ?: 'No revisions recorded.'))
-            .'</p></div>';
-    }
-    return $html;
-}
-
-function e4_consolidated_revisions(array $evaluations): string
-{
-    $items = [];
-    foreach ($evaluations as $evaluation) {
-        $name = trim((string)($evaluation['full_name'] ?? 'Evaluator'));
-        $rawRevisions = trim((string)($evaluation['revisions'] ?? ''));
-        foreach (preg_split('/\R/u', $rawRevisions) ?: [] as $line) {
-            $line = trim($line);
-            if ($line === '') {
-                continue;
-            }
-            if (preg_match('/^(.+?)\s+—\s+(.*)$/u', $line, $matches)) {
-                $code = trim($matches[1]);
-                $comment = trim($matches[2]);
-            } else {
-                $code = 'Uncoded feedback';
-                $comment = $line;
-            }
-            $key = strtolower($code . "\0" . $comment);
-            if (!isset($items[$key])) {
-                $items[$key] = ['code' => $code, 'comment' => $comment, 'sources' => []];
-            }
-            $items[$key]['sources'][$name] = true;
-        }
-        $remarks = trim((string)($evaluation['remarks'] ?? ''));
-        if ($remarks !== '') {
-            $key = strtolower('General' . "\0" . $remarks);
-            if (!isset($items[$key])) {
-                $items[$key] = ['code' => 'General', 'comment' => $remarks, 'sources' => []];
-            }
-            $items[$key]['sources'][$name] = true;
-        }
-    }
-
-    $lines = [];
-    foreach ($items as $item) {
-        $lines[] = $item['code'] . ' — ' . $item['comment'] . ' [Source: ' . implode(', ', array_keys($item['sources'])) . ']';
-    }
-    return implode("\n", $lines);
-}
-
-function e4_authorized_chairperson(PDO $pdo, int $projectId, int $finalSubmissionId, int $chairpersonId): bool
-{
-    $stmt = $pdo->prepare(
-        'SELECT COUNT(*), COUNT(DISTINCT assigned_by)
-         FROM final_defense_evaluator_assignments
-         WHERE project_id=? AND final_submission_id=?'
-    );
-    $stmt->execute([$projectId, $finalSubmissionId]);
-    [$count, $assignerCount] = array_values($stmt->fetch(PDO::FETCH_NUM) ?: [0, 0]);
-    if ((int) $count !== 3 || (int) $assignerCount !== 1) {
-        return false;
-    }
-    $stmt = $pdo->prepare(
-        'SELECT assigned_by FROM final_defense_evaluator_assignments
-         WHERE project_id=? AND final_submission_id=? LIMIT 1'
-    );
-    $stmt->execute([$projectId, $finalSubmissionId]);
-    return (int) $stmt->fetchColumn() === $chairpersonId;
-}
-
-function e4_release_validation(
-    array $panel,
-    array $gate,
-    array $hearing,
-    array $revisions,
-    array $signatures,
-    float $finalScore,
-    string $reason,
-    string $authority
-): array {
-    $errors = [];
-    if (empty($panel['complete']) || !isset($panel['calculated_score'])) {
-        $errors[] = 'All three complete, submitted CEIT-UR-E3 evaluations are required.';
-    }
-    if (!is_finite($finalScore) || $finalScore < 0 || $finalScore > 100) {
-        $errors[] = 'Final score must be from 0 to 100.';
-    }
-    foreach (e4_gate_requirements() as $key => $label) {
-        if (empty($gate[$key])) {
-            $errors[] = 'Confirm the gate-check requirement: ' . $label . '.';
-        }
-    }
-    foreach (['venue', 'actual_start', 'actual_end'] as $key) {
-        if (trim((string) ($gate[$key] ?? '')) === '') {
-            $errors[] = 'Venue and actual hearing start/end are required.';
-            break;
-        }
-    }
-    if (!e4_gate_times_valid($gate)) {
-        $errors[] = 'Enter a valid actual start and end time; the end must be later than the start.';
-    }
-    foreach (['pack_version', 'private_start', 'private_end', 'adviser_withdrawal_return', 'recorder_minutes', 'essential_outcome', 'basis', 'selected_evidence', 'member_qa_record', 'public_summary'] as $key) {
-        if (trim((string) ($hearing[$key] ?? '')) === '') {
-            $errors[] = 'Complete the hearing record, including the student-visible non-confidential evidence summary.';
-            break;
-        }
-    }
-    foreach (['proponent_1', 'proponent_2', 'adviser', 'chairperson', 'member_1', 'member_2'] as $key) {
-        if (trim((string) ($signatures[$key] ?? '')) === '') {
-            $errors[] = 'Enter all required Part 5 signatory names.';
-            break;
-        }
-    }
-    foreach (['proponent_1_date', 'proponent_2_date', 'adviser_date', 'chairperson_date', 'member_1_date', 'member_2_date'] as $key) {
-        $date = trim((string) ($signatures[$key] ?? ''));
-        $parsedDate = DateTime::createFromFormat('!Y-m-d', $date);
-        if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $date) {
-            $errors[] = 'Enter the date for each Part 5 signatory.';
-            break;
-        }
-    }
-    if ($finalScore >= 60 && $finalScore < 95 && (trim((string) ($revisions['items'] ?? '')) === '' || trim((string) ($revisions['routing'] ?? '')) === '')) {
-        $errors[] = 'Record required revisions or corrections and their routing for this verdict band.';
-    }
-    if (abs($finalScore - (float) ($panel['calculated_score'] ?? 0)) > 0.009 && ($reason === '' || $authority === '')) {
-        $errors[] = 'A permitted band departure requires an authority and reason.';
-    }
-    return array_values(array_unique($errors));
+/** Persist a validated E4 request atomically. */
+function e4_persist_request(PDO $pdo,array $context): void {
+ $existing=$context['existing'];$action=$context['action'];$projectId=$context['projectId'];$final=$context['final'];$readiness=$context['readiness'];$average=$context['average'];$verdict=$context['verdict'];$gateValues=$context['gateValues'];$revisions=$context['revisions'];$project=$context['project'];
+ try { $pdo->beginTransaction();
+ // Serialize edits to an existing verdict and recheck its state after acquiring the lock.
+ // A stale browser tab must never overwrite a record released by another request.
+ if($existing){$locked=$pdo->prepare('SELECT status FROM e4_consolidated_verdicts WHERE id=? FOR UPDATE');$locked->execute([$existing['id']]);if($locked->fetchColumn()!=='draft')throw new RuntimeException('E4 is no longer editable.');}
+ if($action==='release'){$readiness=e4_readiness($pdo,$projectId,(int)$final['id'],true);if(!$readiness['ready'])throw new RuntimeException('Panel readiness changed before release.');$average=e4_average($readiness['evaluations']);if($average===null)throw new RuntimeException('Panel average is unavailable.');$verdict=e4_verdict($average);}
+ $chair=(int)$_SESSION['user']['id'];$values=[$chair,$average,$average,$verdict['label'],trim((string)$_POST['venue'])?:null,trim((string)$_POST['actual_start_at'])?:null,trim((string)$_POST['actual_end_at'])?:null,trim((string)$_POST['hearing_record'])?:null,trim((string)$_POST['private_deliberation_record'])?:null,trim((string)$_POST['signature_name'])?:null,trim((string)$_POST['signature_title'])?:null,'draft',null];
+ if($existing){$s=$pdo->prepare('UPDATE e4_consolidated_verdicts SET chairperson_id=?,calculated_score=?,final_score=?,verdict_label=?,venue=?,actual_start_at=?,actual_end_at=?,hearing_record=?,private_deliberation_record=?,signature_name=?,signature_title=?,status=?,released_at=? WHERE id=?');$s->execute([...$values,$existing['id']]);$id=(int)$existing['id'];}else{$s=$pdo->prepare('INSERT INTO e4_consolidated_verdicts(project_id,final_submission_id,chairperson_id,calculated_score,final_score,verdict_label,venue,actual_start_at,actual_end_at,hearing_record,private_deliberation_record,signature_name,signature_title,status,released_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');$s->execute([$projectId,$final['id'],...$values]);$id=(int)$pdo->lastInsertId();}
+ $studentHearing=$_POST['student_hearing_record']??'';if(!is_string($studentHearing)||strlen($studentHearing)>10000)throw new InvalidArgumentException('Invalid student hearing record.');
+ $s=$pdo->prepare('UPDATE e4_consolidated_verdicts SET student_hearing_record=? WHERE id=? AND status=\'draft\'');$s->execute([trim($studentHearing)?:null,$id]);
+ $continuation=e4_validate_continuation($_POST);
+ $s=$pdo->prepare("UPDATE e4_consolidated_verdicts SET individual_examination_record=?,examination_questions=?,evidence_references=?,revision_routing_record=?,acknowledgement_record=? WHERE id=? AND status='draft'");$s->execute([...array_values($continuation),$id]);
+ foreach($gateValues as $key=>$v){$s=$pdo->prepare('INSERT INTO e4_gate_checks(e4_verdict_id,item_key,is_confirmed,evidence,student_evidence,student_visible) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE is_confirmed=VALUES(is_confirmed),evidence=VALUES(evidence),student_evidence=VALUES(student_evidence),student_visible=VALUES(student_visible)');$safe=trim((string)($_POST['student_evidence'][$key]??''));$visible=isset($_POST['student_visible'][$key])&&$safe!=='';$s->execute([$id,$key,$v['confirmed']?1:0,$v['evidence']?:null,$safe?:null,$visible?1:0]);}
+ $revisionInput=$_POST['revision_items']??[];$removed=$_POST['removed_revisions']??[];
+ if(!is_array($revisionInput)||!is_array($removed))throw new InvalidArgumentException('Invalid revision submission.');
+ e4_validate_revisions($revisionInput,$revisions);
+ e4_save_revisions($pdo,$id,$revisionInput,$removed);
+ if($action==='release'){foreach($readiness['evaluations'] as $panel){$s=$pdo->prepare('INSERT INTO e4_panel_score_snapshots(e4_verdict_id,e3_evaluation_id,evaluator_id,evaluator_name,panel_role,score,verdict_label,submitted_at) VALUES(?,?,?,?,?,?,?,?)');$s->execute([$id,$panel['id'],$panel['evaluator_id'],$panel['full_name'],$panel['role']==='dean'?'Chairperson':'Panel Member',$panel['total_score'],$panel['verdict_label'],$panel['submitted_at']]);}}
+ if($action==='release'){$s=$pdo->prepare("UPDATE e4_consolidated_verdicts SET status='released',released_at=CURRENT_TIMESTAMP WHERE id=? AND status='draft'");$s->execute([$id]);if($s->rowCount()!==1)throw new RuntimeException('E4 release state changed.');}
+ e4_audit($pdo,$id,$chair,$action==='release'?'released':'draft_saved','E4 saved from Chairperson Portal'); if($action==='release')notify_user_once($pdo,(int)$project['student_id'],'e4-release-'.$id,'CEIT-UR-E4 released','Your panel consolidated verdict is available.','students/e4_result.php');$pdo->commit();
+ } catch(Throwable $e) { if($pdo->inTransaction())$pdo->rollBack(); throw $e; }
 }

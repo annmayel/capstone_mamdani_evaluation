@@ -1,0 +1,21 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/../php/e4.php';
+$db=new PDO('sqlite::memory:',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+$db->exec('CREATE TABLE e3_evaluations(evaluator_id INTEGER,total_score REAL)');
+$db->exec('CREATE TABLE e4_panel_score_snapshots(id INTEGER PRIMARY KEY,e4_verdict_id INTEGER,evaluator_id INTEGER,evaluator_name TEXT,panel_role TEXT,score REAL,verdict_label TEXT,submitted_at TEXT)');
+$db->exec("INSERT INTO e3_evaluations VALUES(1,80),(2,90),(3,100)");
+$db->exec("INSERT INTO e4_panel_score_snapshots VALUES(1,5,1,'A','Chairperson',80,'Minor','2026-01-01'),(2,5,2,'B','Panel Member',90,'Minor','2026-01-01'),(3,5,3,'C','Panel Member',100,'No revision','2026-01-01')");
+$before=e4_released_panel($db,5,90);
+$db->exec('UPDATE e3_evaluations SET total_score=0');
+$after=e4_released_panel($db,5,90);
+if($before!==$after||$after['issues']||count($after['rows'])!==3)throw new RuntimeException('Released panel changed with E3 data.');
+if(!e4_released_panel($db,5,89)['issues'])throw new RuntimeException('Inconsistent snapshot average was not reported.');
+$db->exec('UPDATE e4_panel_score_snapshots SET evaluator_id=1 WHERE id=2');
+if(!e4_released_panel($db,5,90)['issues'])throw new RuntimeException('Duplicate evaluator snapshot was not reported.');
+$db->exec('UPDATE e4_panel_score_snapshots SET evaluator_id=2 WHERE id=2');
+$db->exec('DELETE FROM e4_panel_score_snapshots WHERE id=3');
+$missing=e4_released_panel($db,5,90);
+if(!$missing['issues']||count($missing['rows'])!==2)throw new RuntimeException('Incomplete snapshot was not reported.');
+if(!e4_released_panel($db,99,90)['issues'])throw new RuntimeException('Missing snapshot was not reported.');
+echo "e4_released_panel: ok\n";
