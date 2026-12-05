@@ -115,6 +115,13 @@ foreach (['ceit_ur_e4_verdicts','final_submission_id','published_at','uniq_ceit_
         throw new RuntimeException('CEIT-UR-E4 migration marker missing: ' . $marker);
     }
 }
+$startupMigration = file_get_contents($root . '/bin/migrate_ceit_ur_e4.php');
+$dockerfile = file_get_contents($root . '/Dockerfile');
+if (!str_contains($startupMigration, "PHP_SAPI !== 'cli'")
+    || !str_contains($startupMigration, '026_ceit_ur_e4_verdict.sql')
+    || !str_contains($dockerfile, 'php /var/www/html/bin/migrate_ceit_ur_e4.php')) {
+    throw new RuntimeException('Railway startup must apply the CLI-only, additive CEIT-UR-E4 migration.');
+}
 foreach ([ $root . '/dean/e4_verdict.php', $root . '/students/e4_result.php', $root . '/dean/view_e4_pdf.php', $root . '/students/view_e4_pdf.php' ] as $file) {
     if (!is_file($file)) throw new RuntimeException('CEIT-UR-E4 file missing: ' . $file);
 }
