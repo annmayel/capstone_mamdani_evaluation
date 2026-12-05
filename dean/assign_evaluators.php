@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/../php/final_defense_assignments.php';
+require_once __DIR__ . '/../php/chairperson_evaluation.php';
 require_dean_access();
 
 $message = '';
@@ -26,6 +27,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         die('CSRF validation failed');
     }
 
+    $assignmentAction = (string) ($_POST['chairperson_action'] ?? '');
+    if (in_array($assignmentAction, ['appoint', 'revoke'], true)) {
+        $projectId = (int) ($_POST['project_id'] ?? 0);
+        $finalSubmissionId = (int) ($_POST['final_submission_id'] ?? 0);
+        $actorId = (int) ($_SESSION['user']['id'] ?? 0);
+        if ($projectId < 1 || $finalSubmissionId < 1) {
+            $message = 'Select an exact Final Hearing submission before managing the Chairperson appointment.';
+        } elseif (!final_defense_assignment_schema_available($pdo) || !chairperson_schema_available($pdo)) {
+            $message = 'Apply migration 029 before Chairperson appointment management.';
+        } else {
+            $submissionStmt = $pdo->prepare("SELECT id FROM student_submissions WHERE id=? AND project_id=? AND stage='final' LIMIT 1");
+            $submissionStmt->execute([$finalSubmissionId, $projectId]);
+            if (!$submissionStmt->fetchColumn()) {
+                $message = 'The selected Final Hearing submission is not available.';
+            } else {
+                try {
+                    $pdo->beginTransaction();
+                    if ($assignmentAction === 'appoint') {
+                        $lock = $pdo->prepare('SELECT id FROM final_hearing_chairperson_appointments WHERE project_id=? AND final_submission_id=? FOR UPDATE');
+                        $lock->execute([$projectId, $finalSubmissionId]);
+                        $existing = $lock->fetch(PDO::FETCH_ASSOC);
+                        if ($existing) {
+                            $update = $pdo->prepare("UPDATE final_hearing_chairperson_appointments SET chairperson_id=?,appointed_by=?,status='active',revoked_at=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=?");
+                            $update->execute([$actorId, $actorId, (int) $existing['id']]);
+                            $actionName = 'reassigned';
+                        } else {
+                            $insert = $pdo->prepare('INSERT INTO final_hearing_chairperson_appointments(project_id,final_submission_id,chairperson_id,appointed_by,status) VALUES(?,?,?,?,\'active\')');
+                            $insert->execute([$projectId, $finalSubmissionId, $actorId, $actorId]);
+                            $actionName = 'appointed';
+                        }
+                        $auditAction = $actionName;
+                        $pdo->prepare('INSERT INTO chairperson_assignment_audit(project_id,final_submission_id,chairperson_id,actor_id,action,details) VALUES(?,?,?,?,?,?)')
+                            ->execute([$projectId, $finalSubmissionId, $actorId, $actorId, $auditAction, 'Chairperson self-appointed for this Final Hearing submission']);
+                        $pdo->commit();
+                        $message = 'Chairperson appointment saved.';
+                    } else {
+                        $update = $pdo->prepare("UPDATE final_hearing_chairperson_appointments SET status='revoked',revoked_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE project_id=? AND final_submission_id=? AND chairperson_id=? AND status='active'");
+                        $update->execute([$projectId, $finalSubmissionId, $actorId]);
+                        $pdo->prepare('INSERT INTO chairperson_assignment_audit(project_id,final_submission_id,chairperson_id,actor_id,action,details) VALUES(?,?,?,?,?,?)')
+                            ->execute([$projectId, $finalSubmissionId, $actorId, $actorId, 'revoked', 'Chairperson appointment revoked']);
+                        $pdo->commit();
+                        $message = 'Chairperson appointment revoked.';
+                    }
+                } catch (Throwable $error) {
+                    if ($pdo->inTransaction()) $pdo->rollBack();
+                    error_log('[chairperson appointment] ' . $error->getMessage());
+                    $message = 'The Chairperson appointment could not be changed.';
+                }
+                header('Location: assign_evaluators.php?' . http_build_query(['stage' => 'final', 'project_id' => $projectId, 'final_submission_id' => $finalSubmissionId]));
+                exit;
+            }
+        }
+    }
+
     $projectId = intval($_POST['project_id'] ?? 0);
     $selected = array_values(array_unique(array_filter(
         array_map('intval', (array) ($_POST['evaluators'] ?? [])),
@@ -42,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // regular Evaluators and only Chairpersons explicitly eligible to
         // evaluate; keep the server-side rule identical.
         $marks = implode(',', array_fill(0, count($selected), '?'));
-        $eligibleStmt = $pdo->prepare("SELECT id FROM users WHERE id IN ($marks) AND (role = 'evaluator' OR (role = 'dean' AND can_evaluate = 1))");
+        $eligibleStmt = $pdo->prepare("SELECT id FROM users WHERE id IN ($marks) AND role = 'evaluator'");
         $eligibleStmt->execute($selected);
         $eligibleIds = array_map('intval', $eligibleStmt->fetchAll(PDO::FETCH_COLUMN));
         if (count($eligibleIds) !== count($selected)) {
@@ -56,6 +111,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($assignmentStage === 'final') {
             if (!final_defense_assignment_schema_available($pdo)) {
                 $message = 'Final Defense evaluator assignments require migration 024. No assignments were changed.';
+            } elseif (count($selected) !== 2) {
+                $message = 'Exactly two distinct Evaluator Members must be selected for Final Hearing.';
             } else {
                 $submissionStmt = $pdo->prepare("SELECT id FROM student_submissions WHERE id = ? AND project_id = ? AND stage = 'final' LIMIT 1");
                 $submissionStmt->execute([$finalSubmissionId, $projectId]);
@@ -164,7 +221,7 @@ $selectedProject = null;
 foreach ($projects as $project) {
     if ((int) $project['id'] === $selectedProjectId) { $selectedProject = $project; break; }
 }
-$evaluators = $pdo->query("SELECT * FROM users WHERE (role='evaluator' OR (role='dean' AND can_evaluate = 1)) ORDER BY full_name ASC")->fetchAll(PDO::FETCH_ASSOC);
+$evaluators = $pdo->query("SELECT * FROM users WHERE role='evaluator' ORDER BY full_name ASC")->fetchAll(PDO::FETCH_ASSOC);
 $assignmentMap = [];
 $rows = $pdo->query('SELECT project_id, evaluator_id FROM evaluator_assignments ORDER BY project_id, evaluator_id')->fetchAll(PDO::FETCH_ASSOC);
 foreach ($rows as $row) {
@@ -184,6 +241,12 @@ if ($selectedStage === 'final') {
     $finalContextStmt = $pdo->prepare("SELECT s.id, s.project_id, s.original_filename, p.title FROM student_submissions s INNER JOIN projects p ON p.id = s.project_id WHERE s.id = ? AND s.project_id = ? AND s.stage = 'final' LIMIT 1");
     $finalContextStmt->execute([$selectedFinalSubmissionId, $selectedProjectId]);
     $selectedFinalSubmission = $finalContextStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+}
+$chairpersonAppointment = null;
+if ($selectedStage === 'final' && $selectedFinalSubmission && chairperson_schema_available($pdo)) {
+    $chairStmt = $pdo->prepare("SELECT a.*,u.full_name,u.email FROM final_hearing_chairperson_appointments a JOIN users u ON u.id=a.chairperson_id WHERE a.project_id=? AND a.final_submission_id=? AND a.status='active' LIMIT 1");
+    $chairStmt->execute([(int)$selectedFinalSubmission['project_id'], (int)$selectedFinalSubmission['id']]);
+    $chairpersonAppointment = $chairStmt->fetch(PDO::FETCH_ASSOC) ?: null;
 }
 ?>
 <!doctype html>
@@ -557,8 +620,25 @@ if ($selectedStage === 'final') {
       <input type="hidden" name="assignment_stage" value="<?=esc($selectedStage)?>">
       <input type="hidden" name="project_id" value="<?=esc($selectedFinalSubmission['project_id'] ?? $selectedProjectId)?>">
       <?php if ($selectedFinalSubmission): ?><input type="hidden" name="final_submission_id" value="<?=esc($selectedFinalSubmission['id'])?>"><?php endif; ?>
+      <?php if ($selectedStage === 'final'): ?>
       <section class="assignment-card evaluator-card">
-        <div class="evaluator-heading"><div><div class="step-heading"><span class="step-number" aria-hidden="true">3</span><h2 class="section-label">Select Evaluator(s)</h2></div><p class="section-hint"><?= $selectedStage === 'final' ? 'Final Hearing' : 'Proposal' ?> panel for <strong><?=esc($selectedFinalSubmission['title'] ?? $selectedProject['title'] ?? 'no project loaded')?></strong>. Saving adds or updates selected assignments; unchecking does not remove an existing assignment.</p></div><label class="evaluator-search" hidden><span>Search evaluators</span><input type="search" id="evaluator-search" placeholder="Search name or email" autocomplete="off"></label></div>
+        <div class="step-heading"><span class="step-number" aria-hidden="true">3</span><h2 class="section-label">Chairperson</h2></div>
+        <p class="section-hint">The Dean self-appoints separately. This Chairperson evaluation is independent of both ordinary Evaluator Members.</p>
+        <?php if ($chairpersonAppointment): ?>
+          <div class="evaluator-option"><span class="evaluator-details"><span class="evaluator-name"><?=esc($chairpersonAppointment['full_name'])?></span><span class="evaluator-email"><?=esc($chairpersonAppointment['email'])?> · Chairperson · Active</span></span></div>
+          <div class="assignment-actions" style="margin-top:12px">
+            <a class="btn primary" href="chairperson_evaluate.php?project_id=<?=esc($selectedFinalSubmission['project_id'])?>&amp;final_submission_id=<?=esc($selectedFinalSubmission['id'])?>">Open Evaluation Workspace</a>
+            <button class="btn ghost" type="submit" name="chairperson_action" value="revoke" onclick="return confirm('Revoke this Chairperson appointment?');">Revoke Appointment</button>
+          </div>
+        <?php else: ?>
+          <div class="assignment-actions">
+            <button class="btn primary" type="submit" name="chairperson_action" value="appoint" <?=(!$selectedFinalSubmission?'disabled':'')?>>Self-Assign as Chairperson</button>
+          </div>
+        <?php endif; ?>
+      </section>
+      <?php endif; ?>
+      <section class="assignment-card evaluator-card">
+        <div class="evaluator-heading"><div><div class="step-heading"><span class="step-number" aria-hidden="true"><?=$selectedStage==='final'?4:3?></span><h2 class="section-label">Select Evaluator Members</h2></div><p class="section-hint"><?= $selectedStage === 'final' ? 'Final Hearing: select exactly two distinct ordinary Evaluator Members. The Chairperson is assigned separately.' : 'Proposal' ?> panel for <strong><?=esc($selectedFinalSubmission['title'] ?? $selectedProject['title'] ?? 'no project loaded')?></strong>. Saving adds or updates selected assignments; unchecking does not remove an existing assignment.</p></div><label class="evaluator-search" hidden><span>Search evaluators</span><input type="search" id="evaluator-search" placeholder="Search name or email" autocomplete="off"></label></div>
         <div class="evaluator-grid">
           <?php foreach ($evaluators as $e): ?>
             <?php $isAssigned = in_array((int) $e['id'], $selectedStage === 'final' ? ($finalAssignmentMap[(int) ($selectedFinalSubmission['id'] ?? 0)] ?? []) : ($assignmentMap[$selectedProjectId] ?? []), true); ?>

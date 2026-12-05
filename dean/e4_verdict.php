@@ -2,6 +2,8 @@
 declare(strict_types=1);
 require_once __DIR__.'/../config.php'; require_once __DIR__.'/auth.php'; require_once __DIR__.'/../php/submissions.php'; require_once __DIR__.'/../php/e4.php';
 require_dean_access();
+$chairpersonId=(int)($_SESSION['user']['id']??0);
+require_once __DIR__.'/../php/chairperson_evaluation.php';
 $schema=e4_schema_inspect($pdo,'authoring');if($schema['state']!=='complete'){http_response_code(503);exit(esc(e4_schema_error($schema,true)));}
 $embedded=($_GET['embedded']??$_POST['embedded']??'')==='1';
 $projectId=(int)($_GET['project_id']??$_POST['project_id']??0); $errors=[]; $notice='';
@@ -9,6 +11,8 @@ $projects=$pdo->query('SELECT id,title FROM projects ORDER BY id DESC')->fetchAl
 if($projectId<1){ ?><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../assets/style.css"></head><body><main class="evaluation-content"><h1>E4 - Panel’s Consolidated Verdict</h1><p>Select a project to consolidate after Final Hearing.</p><ul><?php foreach($projects as $p): ?><li><a href="e4_verdict.php?project_id=<?=esc($p['id'])?><?=$embedded?'&amp;embedded=1':''?>"><?=esc($p['title'])?></a></li><?php endforeach?></ul></main></body></html><?php exit; }
 $ps=$pdo->prepare('SELECT p.*,u.full_name AS student_name FROM projects p LEFT JOIN users u ON u.id=p.student_id WHERE p.id=?');$ps->execute([$projectId]);$project=$ps->fetch(PDO::FETCH_ASSOC);$final=$project?latest_stage_submission($pdo,$projectId,'final'):null;
 if(!$project||!$final){http_response_code(404);exit('Project or Final Hearing submission was not found.');}
+$ifChairperson=chairperson_appointment($pdo,$projectId,(int)$final['id'],$chairpersonId);
+if(!$ifChairperson){http_response_code(403);exit('Only the active appointed Chairperson may review this CEIT-UR-E4.');}
 $readiness=e4_readiness($pdo,$projectId,(int)$final['id']); $average=e4_average($readiness['evaluations']); $existing=null; $gates=[];$revisions=[];
 if(e4_schema_available($pdo)){ $s=$pdo->prepare('SELECT * FROM e4_consolidated_verdicts WHERE project_id=? AND final_submission_id=? LIMIT 1');$s->execute([$projectId,$final['id']]);$existing=$s->fetch(PDO::FETCH_ASSOC)?:null; if($existing){$s=$pdo->prepare('SELECT * FROM e4_gate_checks WHERE e4_verdict_id=?');$s->execute([$existing['id']]);foreach($s as $r)$gates[$r['item_key']]=$r;$s=$pdo->prepare('SELECT * FROM e4_revisions WHERE e4_verdict_id=? ORDER BY id');$s->execute([$existing['id']]);$revisions=$s->fetchAll(PDO::FETCH_ASSOC);} }
 if($existing&&$existing['status']==='released'){
