@@ -49,6 +49,17 @@ function e4_gate_requirements(): array
     ];
 }
 
+function e4_gate_times_valid(array $gate): bool
+{
+    $start = trim((string)($gate['actual_start'] ?? ''));
+    $end = trim((string)($gate['actual_end'] ?? ''));
+    $startTime = DateTime::createFromFormat('!H:i', $start);
+    $endTime = DateTime::createFromFormat('!H:i', $end);
+    return $startTime !== false && $startTime->format('H:i') === $start
+        && $endTime !== false && $endTime->format('H:i') === $end
+        && $endTime > $startTime;
+}
+
 function e4_panel_data(PDO $pdo, int $projectId, int $finalSubmissionId): array
 {
     $assignmentStmt = $pdo->prepare(
@@ -61,8 +72,13 @@ function e4_panel_data(PDO $pdo, int $projectId, int $finalSubmissionId): array
     $assignmentStmt->execute([$projectId, $finalSubmissionId]);
     $assignments = $assignmentStmt->fetchAll(PDO::FETCH_ASSOC);
 
+    $scoreColumns = implode(', ', array_map(
+        static fn(array $criterion): string => 'e.' . $criterion['key'],
+        e3_criteria()
+    ));
     $evaluationStmt = $pdo->prepare(
-        'SELECT e.*, u.full_name, u.email, a.assigned_by
+        'SELECT e.id, e.project_id, e.evaluator_id, e.final_submission_id, e.status,
+                e.total_score, e.remarks, e.revisions, ' . $scoreColumns . ', u.full_name, a.assigned_by
          FROM e3_evaluations e
          INNER JOIN users u ON u.id = e.evaluator_id
          INNER JOIN final_defense_evaluator_assignments a
@@ -74,15 +90,14 @@ function e4_panel_data(PDO $pdo, int $projectId, int $finalSubmissionId): array
     $evaluations = $evaluationStmt->fetchAll(PDO::FETCH_ASSOC);
     $criterionComments = e3_comments_for_submission($pdo, $projectId, $finalSubmissionId);
     foreach ($evaluations as &$evaluation) {
-        $evaluationId = (int) $evaluation['id'];
-        $comments = $criterionComments[$evaluationId] ?? [];
+        $comments = $criterionComments[(int)$evaluation['id']] ?? [];
         $evaluation['criterion_details'] = [];
         foreach (e3_criteria() as $code => $criterion) {
             $evaluation['criterion_details'][$code] = [
                 'label' => $criterion['label'],
-                'score' => (float) $evaluation[$criterion['key']],
-                'maximum' => (float) $criterion['maximum'],
-                'comment' => (string) ($comments[$code] ?? ''),
+                'score' => (float)$evaluation[$criterion['key']],
+                'maximum' => (float)$criterion['maximum'],
+                'comment' => (string)($comments[$code] ?? ''),
             ];
         }
     }
@@ -124,8 +139,8 @@ function e4_panel_data(PDO $pdo, int $projectId, int $finalSubmissionId): array
 
 function e4_proposal_data(PDO $pdo, array $project): array
 {
-    $projectId = (int) ($project['id'] ?? $project['project_id'] ?? 0);
-    $submissionId = (int) ($project['proposal_verdict_submission_id'] ?? 0);
+    $projectId = (int)($project['id'] ?? $project['project_id'] ?? 0);
+    $submissionId = (int)($project['proposal_verdict_submission_id'] ?? 0);
     $evaluations = [];
     $calculatedScore = null;
     if ($projectId > 0 && $submissionId > 0) {
@@ -134,14 +149,14 @@ function e4_proposal_data(PDO $pdo, array $project): array
         $calculatedScore = $consolidated['calculated_score'];
         $names = proposal_evaluator_names($pdo, $evaluations);
         foreach ($evaluations as &$evaluation) {
-            $evaluation['evaluator_name'] = $names[(int) $evaluation['evaluator_id']] ?? 'Evaluator #' . (int) $evaluation['evaluator_id'];
+            $evaluation['evaluator_name'] = $names[(int)$evaluation['evaluator_id']] ?? 'Assigned evaluator';
             $evaluation['criterion_details'] = [];
             foreach (proposal_criteria() as $code => $criterion) {
                 $evaluation['criterion_details'][$code] = [
                     'label' => $criterion['label'],
-                    'score' => (float) $evaluation[$criterion['key']],
-                    'maximum' => (float) $criterion['maximum'],
-                    'comment' => trim((string) ($evaluation[$criterion['comment_key']] ?? '')),
+                    'score' => (float)$evaluation[$criterion['key']],
+                    'maximum' => (float)$criterion['maximum'],
+                    'comment' => trim((string)($evaluation[$criterion['comment_key']] ?? '')),
                 ];
             }
         }
@@ -150,7 +165,7 @@ function e4_proposal_data(PDO $pdo, array $project): array
 
     return [
         'submission_id' => $submissionId > 0 ? $submissionId : null,
-        'official_score' => is_numeric($project['proposal_official_score'] ?? null) ? (float) $project['proposal_official_score'] : null,
+        'official_score' => is_numeric($project['proposal_official_score'] ?? null) ? (float)$project['proposal_official_score'] : null,
         'calculated_score' => $calculatedScore,
         'evaluations' => $evaluations,
     ];
@@ -158,23 +173,89 @@ function e4_proposal_data(PDO $pdo, array $project): array
 
 function e4_pdf_evaluator_detail_pages(array $proposalDetails, array $panel): string
 {
-    $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    $escape = static fn($value): string => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
     $html = '';
-    foreach ($proposalDetails['evaluations'] as $evaluation) {
-        $html .= '<div class="page"><h2>SUPPLEMENT — PROPOSAL EVALUATOR SCORE AND COMMENTS</h2><p><strong>Evaluator:</strong> '.$escape($evaluation['evaluator_name']).' &nbsp; <strong>Total:</strong> '.number_format((float) $evaluation['total_score'], 2).' / 100</p><p><strong>Official Proposal Evaluation Score:</strong> '.($proposalDetails['official_score'] !== null ? number_format((float) $proposalDetails['official_score'], 2).' / 100' : 'Not available').' (reference only; not part of the Final Hearing verdict).</p><table><thead><tr><th>Item code</th><th>Criterion</th><th>Score</th><th>Evaluator comment</th></tr></thead><tbody>';
+    foreach ($proposalDetails['evaluations'] ?? [] as $evaluation) {
+        $html .= '<div class="page"><h2>SUPPLEMENT — PROPOSAL EVALUATOR SCORE AND COMMENTS</h2>'
+            .'<p><strong>Evaluator:</strong> '.$escape($evaluation['evaluator_name'] ?? 'Assigned evaluator')
+            .' &nbsp; <strong>Total:</strong> '.number_format((float)$evaluation['total_score'], 2).' / 100</p>'
+            .'<p><strong>Official Proposal Evaluation Score:</strong> '
+            .($proposalDetails['official_score'] !== null ? number_format((float)$proposalDetails['official_score'], 2).' / 100' : 'Not available')
+            .' (reference only; not part of the Final Hearing verdict).</p>'
+            .'<table><thead><tr><th>Item code</th><th>Criterion</th><th>Score</th><th>Evaluator comment</th></tr></thead><tbody>';
         foreach ($evaluation['criterion_details'] as $code => $detail) {
-            $html .= '<tr><td>'.$escape($code).'</td><td>'.$escape($detail['label']).'</td><td>'.number_format($detail['score'], 2).' / '.number_format($detail['maximum'], 2).'</td><td>'.nl2br($escape($detail['comment'] !== '' ? $detail['comment'] : 'No comment recorded.')).'</td></tr>';
+            $comment = trim((string)$detail['comment']);
+            $html .= '<tr><td>'.$escape($code).'</td><td>'.$escape($detail['label']).'</td><td>'
+                .number_format((float)$detail['score'], 2).' / '.number_format((float)$detail['maximum'], 2)
+                .'</td><td>'.nl2br($escape($comment !== '' ? $comment : 'No comment recorded.')).'</td></tr>';
         }
-        $html .= '</tbody></table><p><strong>Overall comments:</strong><br>'.nl2br($escape(trim((string) ($evaluation['overall_comments'] ?? '')) ?: 'No comment recorded.')).'</p><p><strong>Recommendations:</strong><br>'.nl2br($escape(trim((string) ($evaluation['recommendations'] ?? '')) ?: 'No recommendations recorded.')).'</p><p><strong>Required revisions:</strong><br>'.nl2br($escape(trim((string) ($evaluation['required_revisions'] ?? '')) ?: 'No revisions recorded.')).'</p></div>';
+        $html .= '</tbody></table><p><strong>Overall comments:</strong><br>'
+            .nl2br($escape(trim((string)($evaluation['overall_comments'] ?? '')) ?: 'No comment recorded.'))
+            .'</p><p><strong>Recommendations:</strong><br>'
+            .nl2br($escape(trim((string)($evaluation['recommendations'] ?? '')) ?: 'No recommendations recorded.'))
+            .'</p><p><strong>Required revisions:</strong><br>'
+            .nl2br($escape(trim((string)($evaluation['required_revisions'] ?? '')) ?: 'No revisions recorded.'))
+            .'</p></div>';
     }
-    foreach ($panel['evaluations'] as $evaluation) {
-        $html .= '<div class="page"><h2>SUPPLEMENT — FINAL HEARING E3 EVALUATOR SCORE AND COMMENTS</h2><p><strong>Evaluator:</strong> '.$escape($evaluation['full_name']).' &nbsp; <strong>Total:</strong> '.number_format((float) $evaluation['total_score'], 2).' / 100</p><table><thead><tr><th>Item code</th><th>Criterion</th><th>Score</th><th>Evaluator comment</th></tr></thead><tbody>';
+    foreach ($panel['evaluations'] ?? [] as $evaluation) {
+        $html .= '<div class="page"><h2>SUPPLEMENT — FINAL HEARING E3 EVALUATOR SCORE AND COMMENTS</h2>'
+            .'<p><strong>Evaluator:</strong> '.$escape($evaluation['full_name']).' &nbsp; <strong>Total:</strong> '
+            .number_format((float)$evaluation['total_score'], 2).' / 100</p>'
+            .'<table><thead><tr><th>Item code</th><th>Criterion</th><th>Score</th><th>Evaluator comment</th></tr></thead><tbody>';
         foreach ($evaluation['criterion_details'] as $code => $detail) {
-            $html .= '<tr><td>'.$escape($code).'</td><td>'.$escape($detail['label']).'</td><td>'.number_format($detail['score'], 2).' / '.number_format($detail['maximum'], 2).'</td><td>'.nl2br($escape($detail['comment'] !== '' ? $detail['comment'] : 'No comment recorded.')).'</td></tr>';
+            $comment = trim((string)$detail['comment']);
+            $html .= '<tr><td>'.$escape($code).'</td><td>'.$escape($detail['label']).'</td><td>'
+                .number_format((float)$detail['score'], 2).' / '.number_format((float)$detail['maximum'], 2)
+                .'</td><td>'.nl2br($escape($comment !== '' ? $comment : 'No comment recorded.')).'</td></tr>';
         }
-        $html .= '</tbody></table><p><strong>General comments:</strong><br>'.nl2br($escape(trim((string) ($evaluation['remarks'] ?? '')) ?: 'No comment recorded.')).'</p><p><strong>Revisions:</strong><br>'.nl2br($escape(trim((string) ($evaluation['revisions'] ?? '')) ?: 'No revisions recorded.')).'</p></div>';
+        $html .= '</tbody></table><p><strong>General comments:</strong><br>'
+            .nl2br($escape(trim((string)($evaluation['remarks'] ?? '')) ?: 'No comment recorded.'))
+            .'</p><p><strong>Revisions:</strong><br>'
+            .nl2br($escape(trim((string)($evaluation['revisions'] ?? '')) ?: 'No revisions recorded.'))
+            .'</p></div>';
     }
     return $html;
+}
+
+function e4_consolidated_revisions(array $evaluations): string
+{
+    $items = [];
+    foreach ($evaluations as $evaluation) {
+        $name = trim((string)($evaluation['full_name'] ?? 'Evaluator'));
+        $rawRevisions = trim((string)($evaluation['revisions'] ?? ''));
+        foreach (preg_split('/\R/u', $rawRevisions) ?: [] as $line) {
+            $line = trim($line);
+            if ($line === '') {
+                continue;
+            }
+            if (preg_match('/^(.+?)\s+—\s+(.*)$/u', $line, $matches)) {
+                $code = trim($matches[1]);
+                $comment = trim($matches[2]);
+            } else {
+                $code = 'Uncoded feedback';
+                $comment = $line;
+            }
+            $key = strtolower($code . "\0" . $comment);
+            if (!isset($items[$key])) {
+                $items[$key] = ['code' => $code, 'comment' => $comment, 'sources' => []];
+            }
+            $items[$key]['sources'][$name] = true;
+        }
+        $remarks = trim((string)($evaluation['remarks'] ?? ''));
+        if ($remarks !== '') {
+            $key = strtolower('General' . "\0" . $remarks);
+            if (!isset($items[$key])) {
+                $items[$key] = ['code' => 'General', 'comment' => $remarks, 'sources' => []];
+            }
+            $items[$key]['sources'][$name] = true;
+        }
+    }
+
+    $lines = [];
+    foreach ($items as $item) {
+        $lines[] = $item['code'] . ' — ' . $item['comment'] . ' [Source: ' . implode(', ', array_keys($item['sources'])) . ']';
+    }
+    return implode("\n", $lines);
 }
 
 function e4_authorized_chairperson(PDO $pdo, int $projectId, int $finalSubmissionId, int $chairpersonId): bool
@@ -195,49 +276,6 @@ function e4_authorized_chairperson(PDO $pdo, int $projectId, int $finalSubmissio
     );
     $stmt->execute([$projectId, $finalSubmissionId]);
     return (int) $stmt->fetchColumn() === $chairpersonId;
-}
-
-function e4_consolidated_revisions(array $evaluations): string
-{
-    $items = [];
-    foreach ($evaluations as $evaluation) {
-        $name = trim((string) ($evaluation['full_name'] ?? 'Evaluator'));
-        $rawRevisions = trim((string) ($evaluation['revisions'] ?? ''));
-        foreach (preg_split('/\R/u', $rawRevisions) ?: [] as $line) {
-            $line = trim($line);
-            if ($line === '') {
-                continue;
-            }
-            if (preg_match('/^(.+?)\s+—\s+(.*)$/u', $line, $matches)) {
-                $code = trim($matches[1]);
-                $comment = trim($matches[2]);
-            } else {
-                $code = 'Uncoded feedback';
-                $comment = $line;
-            }
-            $key = strtolower($code . "\0" . $comment);
-            if (!isset($items[$key])) {
-                $items[$key] = ['code' => $code, 'comment' => $comment, 'sources' => []];
-            }
-            $items[$key]['sources'][$name] = true;
-        }
-
-        $remarks = trim((string) ($evaluation['remarks'] ?? ''));
-        if ($remarks !== '') {
-            $key = strtolower('General' . "\0" . $remarks);
-            if (!isset($items[$key])) {
-                $items[$key] = ['code' => 'General', 'comment' => $remarks, 'sources' => []];
-            }
-            $items[$key]['sources'][$name] = true;
-        }
-    }
-
-    $lines = [];
-    foreach ($items as $item) {
-        $sources = implode(', ', array_keys($item['sources']));
-        $lines[] = $item['code'] . ' — ' . $item['comment'] . ' [Source: ' . $sources . ']';
-    }
-    return implode("\n", $lines);
 }
 
 function e4_release_validation(
@@ -268,9 +306,12 @@ function e4_release_validation(
             break;
         }
     }
-    foreach (['pack_version', 'private_start', 'private_end', 'adviser_withdrawal_return', 'recorder_minutes', 'essential_outcome', 'basis', 'selected_evidence', 'member_qa_record'] as $key) {
+    if (!e4_gate_times_valid($gate)) {
+        $errors[] = 'Enter a valid actual start and end time; the end must be later than the start.';
+    }
+    foreach (['pack_version', 'private_start', 'private_end', 'adviser_withdrawal_return', 'recorder_minutes', 'essential_outcome', 'basis', 'selected_evidence', 'member_qa_record', 'public_summary'] as $key) {
         if (trim((string) ($hearing[$key] ?? '')) === '') {
-            $errors[] = 'Complete the hearing evidence and deliberation record.';
+            $errors[] = 'Complete the hearing record, including the student-visible non-confidential evidence summary.';
             break;
         }
     }
@@ -288,7 +329,7 @@ function e4_release_validation(
             break;
         }
     }
-    if ($finalScore < 95 && (trim((string) ($revisions['items'] ?? '')) === '' || trim((string) ($revisions['routing'] ?? '')) === '')) {
+    if ($finalScore >= 60 && $finalScore < 95 && (trim((string) ($revisions['items'] ?? '')) === '' || trim((string) ($revisions['routing'] ?? '')) === '')) {
         $errors[] = 'Record required revisions or corrections and their routing for this verdict band.';
     }
     if (abs($finalScore - (float) ($panel['calculated_score'] ?? 0)) > 0.009 && ($reason === '' || $authority === '')) {

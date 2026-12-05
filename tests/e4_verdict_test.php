@@ -88,7 +88,7 @@ if (e4_official_verdict(95)['label'] !== 'PASSED / APPROVED (No Revision)'
 }
 $gate = array_fill_keys(array_keys(e4_gate_requirements()), true);
 $gate += ['venue' => 'Room 1', 'actual_start' => '09:00', 'actual_end' => '11:00'];
-$hearing = array_fill_keys(['pack_version', 'private_start', 'private_end', 'adviser_withdrawal_return', 'recorder_minutes', 'essential_outcome', 'basis', 'selected_evidence', 'member_qa_record'], 'Recorded');
+$hearing = array_fill_keys(['pack_version', 'private_start', 'private_end', 'adviser_withdrawal_return', 'recorder_minutes', 'essential_outcome', 'basis', 'selected_evidence', 'member_qa_record', 'public_summary'], 'Recorded');
 $signatures = array_fill_keys(['proponent_1', 'proponent_2', 'adviser', 'chairperson', 'member_1', 'member_2'], 'Recorded');
 foreach (['proponent_1_date', 'proponent_2_date', 'adviser_date', 'chairperson_date', 'member_1_date', 'member_2_date'] as $dateKey) {
     $signatures[$dateKey] = '2026-06-05';
@@ -96,6 +96,12 @@ foreach (['proponent_1_date', 'proponent_2_date', 'adviser_date', 'chairperson_d
 $releaseErrors = e4_release_validation($panel, $gate, $hearing, ['items' => '', 'routing' => ''], $signatures, 100, '', '');
 if ($releaseErrors) {
     throw new RuntimeException('Complete CEIT-UR-E4 release data was rejected: ' . implode(' ', $releaseErrors));
+}
+$invalidTimeGate = $gate;
+$invalidTimeGate['actual_end'] = '08:00';
+$releaseErrors = e4_release_validation($panel, $invalidTimeGate, $hearing, ['items' => '', 'routing' => ''], $signatures, 100, '', '');
+if (!in_array('Enter a valid actual start and end time; the end must be later than the start.', $releaseErrors, true)) {
+    throw new RuntimeException('CEIT-UR-E4 release accepted an end time before the hearing start.');
 }
 $signatures['chairperson_date'] = '';
 $releaseErrors = e4_release_validation($panel, $gate, $hearing, ['items' => '', 'routing' => ''], $signatures, 100, '', '');
@@ -111,6 +117,17 @@ foreach (['ceit_ur_e4_verdicts','final_submission_id','published_at','uniq_ceit_
 }
 foreach ([ $root . '/dean/e4_verdict.php', $root . '/students/e4_result.php', $root . '/dean/view_e4_pdf.php', $root . '/students/view_e4_pdf.php' ] as $file) {
     if (!is_file($file)) throw new RuntimeException('CEIT-UR-E4 file missing: ' . $file);
+}
+$studentResult = file_get_contents($root . '/students/e4_result.php');
+$studentPdfRoute = file_get_contents($root . '/students/view_e4_pdf.php');
+$studentPdfRenderer = file_get_contents($root . '/dean/view_e4_pdf.php');
+if (str_contains($studentResult, 'BSIT')
+    || !str_contains($studentResult, 'v.status=? AND v.published_at IS NOT NULL')
+    || !str_contains($studentResult, 'view_e4_pdf.php?project_id=')
+    || !str_contains($studentPdfRoute, 'SELECT id FROM projects WHERE student_id=? LIMIT 1')
+    || !str_contains($studentPdfRoute, 'status=? AND published_at IS NOT NULL')
+    || !str_contains($studentPdfRenderer, "\$isStudent ? 'Assigned evaluator'")) {
+    throw new RuntimeException('Student E4 must use database programme data, project-scoped released records, and a redacted PDF view.');
 }
 $chairpersonForm = file_get_contents($root . '/dean/e4_verdict.php');
 $pdfDetailPages = e4_pdf_evaluator_detail_pages($proposalDetails, $panel);
