@@ -39,7 +39,22 @@ function e4_schema_evaluate(string $profile, callable $readTable): array {
     if(!isset($found[$column])){$hint=$column==='revision_type'?'027':(in_array($column,['individual_examination_record','examination_questions','evidence_references','revision_routing_record','acknowledgement_record'],true)?'028':(str_starts_with($table,'e4_')?'026':'base/E3'));$missing[]="$table.$column ($hint)";continue;}
     if(!isset($contract[$table][$column]))return ['state'=>'unknown','details'=>["$table.$column has no defined contract"]];
     $r=$found[$column];[$expectedType,$expectedNull,$expectedDefault,$expectedExtra]=$contract[$table][$column];$type=e4_normalize_column_type($r['COLUMN_TYPE']);$default=e4_normalize_default($r['COLUMN_DEFAULT']);$extra=strtolower(str_replace('()','',trim($r['EXTRA'])));
-    if($type!==$expectedType||strtolower($r['DATA_TYPE'])!==strtok($expectedType,'( ')||strtoupper($r['IS_NULLABLE'])!==$expectedNull||$default!==$expectedDefault||($expectedExtra!==''&&!str_contains($extra,$expectedExtra)))$incompatible[]="$table.$column";
+    $compatible=true;
+    if($table==='e3_evaluations'&&$column==='total_score'){
+      $nullability=strtoupper($r['IS_NULLABLE']);
+      $legacyDefault=in_array($default,[null,'0','0.00','0.0000'],true);
+      $compatible=$type==='decimal(6,2)'
+        && strtolower($r['DATA_TYPE'])==='decimal'
+        && (($nullability==='NO' && $legacyDefault)
+            || ($nullability==='YES' && in_array($default,['0','0.00','0.0000'],true)));
+    } else {
+      $compatible=$type=== $expectedType
+        && strtolower($r['DATA_TYPE'])===strtok($expectedType,'( ')
+        && strtoupper($r['IS_NULLABLE'])=== $expectedNull
+        && $default=== $expectedDefault
+        && ($expectedExtra=== '' || str_contains($extra,$expectedExtra));
+    }
+    if(!$compatible)$incompatible[]="$table.$column";
    }
    // A new, required column outside the known insert contract may make writes fail.
    if($profile==='authoring'&&str_starts_with($table,'e4_'))foreach($found as $name=>$r){if(!in_array($name,$columns,true)&&strtoupper($r['IS_NULLABLE'])==='NO'&&e4_normalize_default($r['COLUMN_DEFAULT'])===null&&!str_contains(strtolower($r['EXTRA']),'auto_increment'))return ['state'=>'unknown','details'=>["$table has an unverified required column"]];}

@@ -22,7 +22,7 @@ function ensure_chairperson_evaluation_schema(PDO $pdo): void
             $stmt->execute([$table]);
             if (!$stmt->fetchColumn()) $missing[] = $table;
         }
-        if (!$missing) return;
+        $tableMissing = count($missing) > 0;
         $sql = file_get_contents(dirname(__DIR__) . '/sql/migrations/029_chairperson_evaluator_workspace.sql');
         if (!is_string($sql) || trim($sql) === '') throw new RuntimeException('Migration 029 could not be read.');
         $pdo->exec($sql);

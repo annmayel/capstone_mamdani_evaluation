@@ -66,3 +66,10 @@ CREATE TABLE IF NOT EXISTS `chairperson_assignment_audit` (
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+UPDATE `e3_evaluations`
+SET `total_score` = 0.00
+WHERE `total_score` IS NULL;
+
+ALTER TABLE `e3_evaluations`
+MODIFY COLUMN `total_score` DECIMAL(6,2) NOT NULL DEFAULT 0.00;
